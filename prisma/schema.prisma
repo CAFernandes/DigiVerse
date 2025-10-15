@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Level model - Evolution stages
+model Level {
+  id       Int       @id @default(autoincrement())
+  title    String    @unique
+  digimons Digimon[]
+
+  @@map("level")
+}
+
+// Digimon model - Core entity
+model Digimon {
+  id        Int     @id @default(autoincrement())
+  name      String
+  levelId   Int     @map("level")
+  level     Level   @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  // Evolution relationships
+  evolvesTo     Digievolution[] @relation("DigimonEvolvesTo")
+  evolvesFrom   Digievolution[] @relation("DigimonEvolvesFrom")
+
+  @@index([name], name: "Search by Name")
+  @@index([levelId], name: "Search by Level")
+  @@map("digimon")
+}
+
+// Digievolution model - Many-to-many evolution relationships
+model Digievolution {
+  id          Int      @id @default(autoincrement())
+  digimonId   Int      @map("digimon")
+  afterId     Int?     @map("after")
+
+  digimon     Digimon  @relation("DigimonEvolvesTo", fields: [digimonId], references: [id], onDelete: Cascade)
+  after       Digimon? @relation("DigimonEvolvesFrom", fields: [afterId], references: [id], onDelete: Cascade)
+
+  @@unique([digimonId, afterId])
+  @@map("digievolutions")
+}
+
+// Signature model
+model Signature {
+  id    Int    @id @default(autoincrement())
+  key   String @unique
+
+  @@map("signture")
+}
