@@ -3,6 +3,9 @@ import fastify from 'fastify';
 import fastifyCors from '@fastify/cors';
 import fastifyHelmet from '@fastify/helmet';
 import fastifyJwt from '@fastify/jwt';
+import fastifySwagger from '@fastify/swagger';
+import fastifySwaggerUi from '@fastify/swagger-ui';
+import fastifyRateLimit from '@fastify/rate-limit';
 import * as dotenv from "dotenv";
 import Digimon from './Routes/Digimon';
 import Level from './Routes/Level';
@@ -18,11 +21,76 @@ const app = fastify({
 
 // Register plugins
 app.register(fastifyHelmet);
+app.register(fastifyRateLimit, {
+  max: 100, // 100 requests per window
+  timeWindow: 60000, // 1 minute in milliseconds
+  skipOnError: true,
+  keyGenerator: (req) => {
+    return req.ip || (Array.isArray(req.headers['x-forwarded-for'])
+      ? req.headers['x-forwarded-for'][0]
+      : req.headers['x-forwarded-for']) || 'anonymous';
+  },
+  errorResponseBuilder: (req, context) => {
+    const retryAfter = Math.ceil(parseFloat(context.after));
+    return {
+      statusCode: 429,
+      error: 'Too Many Requests',
+      message: `Rate limit exceeded. Try again in ${retryAfter} seconds.`,
+      retryAfter: retryAfter
+    };
+  }
+});
 app.register(fastifyCors);
 app.register(fastifyJwt, {
   secret: process.env.JWT_SECRET || 'your-secret-key'
 });
 app.register(validationPlugin);
+
+// Swagger configuration
+app.register(fastifySwagger, {
+  openapi: {
+    openapi: '3.0.0',
+    info: {
+      title: 'Digimon API',
+      description: 'API REST para explorar o universo Digimon',
+      version: '1.0.0',
+      contact: {
+        name: 'Caio Alberto Fernandes',
+        email: 'caiofernandes.dev@gmail.com'
+      }
+    },
+    servers: [
+      {
+        url: process.env.URL_APP || 'http://localhost:3000',
+        description: 'Servidor de desenvolvimento'
+      }
+    ],
+    components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT'
+        }
+      }
+    },
+    security: [
+      {
+        bearerAuth: []
+      }
+    ]
+  }
+});
+
+app.register(fastifySwaggerUi, {
+  routePrefix: '/docs',
+  uiConfig: {
+    docExpansion: 'full',
+    deepLinking: false
+  },
+  staticCSP: true,
+  transformStaticCSP: (header) => header
+});
 
 // Global error handler
 app.setErrorHandler((error, request, reply) => {

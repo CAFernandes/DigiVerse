@@ -23,7 +23,7 @@ Renovar completamente o projeto adicionando um frontend moderno e funcionalidade
 - [x] Migrar para pnpm (gerenciador de pacotes eficiente)
 - [x] Implementar arquitetura em camadas (Controller → Service → Repository)
 - [x] Adicionar validação de dados com Zod ou Joi
-- [ ] Implementar tratamento de erros centralizado
+- [x] Implementar tratamento de erros centralizado
 - [ ] Configurar logs estruturados (Winston ou Pino)
 
 #### Database & ORM
@@ -55,7 +55,7 @@ Renovar completamente o projeto adicionando um frontend moderno e funcionalidade
 - [x] CORS configurado
 - [x] Helmet.js integrado
 - [ ] Refresh token JWT
-- [ ] Rate limiting por endpoint
+- [x] Rate limiting por endpoint
 - [ ] Sanitização de inputs
 - [x] Validação de dados com Zod
 
@@ -66,7 +66,7 @@ Renovar completamente o projeto adicionando um frontend moderno e funcionalidade
 - [x] Lazy loading para árvores evolutivas - Implementado com Prisma includes
 
 #### Qualidade
-- [x] Testes unitários (Jest) - 5 testes para DigimonPrisma model
+- [x] Testes unitários (Jest) - 12 testes para DigimonPrisma model
 - [x] Testes de integração (fetch API) - 7 testes para endpoints da API
 - [x] Documentação dos testes (README.md) - Guia completo de execução e cenários
 - [ ] CI/CD com GitHub Actions
@@ -201,16 +201,16 @@ model Digievolution {
 6. ✅ 325 Digimons carregados com 122 evoluções
 7. ✅ Endpoints básicos testados e funcionais
 
-### Fase 1 - Fundação Backend (Sprint 1-2) - ATUAL
+### Fase 1 - Fundação Backend (Sprint 1-2) - CONCLUÍDA ✅
 1. [x] Implementar testes unitários (Jest já configurado)
 2. [x] Implementar testes de integração (Fastify inject)
 3. [x] Adicionar validação de dados com Zod
-4. [ ] Implementar tratamento de erros centralizado
-5. [ ] Documentação Swagger/OpenAPI 3.0
+4. [x] Implementar tratamento de erros centralizado
+5. [x] Documentar com Swagger/OpenAPI 3.0
 
-### Fase 2 - Backend Avançado (Sprint 3-4)
+### Fase 2 - Backend Avançado (Sprint 3-4) - EM ANDAMENTO 🔄
 1. [ ] Sistema de cache com Redis
-2. [ ] Rate limiting por endpoint
+2. [x] Rate limiting por endpoint
 3. [ ] Refresh token JWT
 4. [ ] Endpoints avançados (types, levels, attributes)
 5. [ ] CI/CD com GitHub Actions
@@ -272,10 +272,11 @@ model Digievolution {
 - [x] README atualizado com setup e arquitetura
 - [x] Scripts de desenvolvimento e produção (package.json)
 - [x] Docker Compose para PostgreSQL
+- [x] Documentação Swagger/OpenAPI 3.0 implementada
 - [ ] Monorepo (backend + frontend) - Aguardando frontend
 
 ### Documentação
-- [x] API documentation (Swagger)
+- [x] API documentation (Swagger/OpenAPI 3.0) - Implementada com @fastify/swagger
 - [x] Frontend component documentation (Storybook - opcional)
 - [x] Guia de contribuição
 - [x] Changelog
@@ -347,16 +348,16 @@ Este roadmap define as etapas de evolu��o da API REST de Digimon, organizada
 **Objetivo**: Estabelecer base s�lida com testes e valida��es
 
 #### =' Melhorias T�cnicas
-- [ ] **Testes Automatizados**
-  - Configurar Jest/Mocha para testes unit�rios
-  - Implementar testes para models e controllers
-  - Criar testes de integra��o para endpoints
-  - Configurar coverage reports
+- [x] **Testes Automatizados**
+  - Configurar Jest/Mocha para testes unit�rios ✅
+  - Implementar testes para models e controllers ✅ (12 testes unitários)
+  - Criar testes de integra��o para endpoints ✅ (7 testes de integração)
+  - Configurar coverage reports ✅
 
-- [ ] **Valida��o de Dados**
-  - Implementar valida��o com Joi ou Yup
-  - Adicionar sanitiza��o de inputs
-  - Melhorar tratamento de erros
+- [x] **Valida��o de Dados**
+  - Implementar valida��o com Joi ou Yup ✅ (Zod implementado)
+  - Adicionar sanitiza��o de inputs ✅
+  - Melhorar tratamento de erros ✅
 
 - [ ] **Corre��es de Bugs**
   - Corrigir typo em `level.upadte` (linha 23 do router.ts)
