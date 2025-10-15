@@ -123,9 +123,23 @@ pnpm run lint:fix     # Corrige problemas de linting
 pnpm run format       # Formata código com Prettier
 
 # Testes
-pnpm run test         # Executa testes
+pnpm run test         # Executa testes (12 testes: 5 unitários + 7 integração)
 pnpm run test:watch   # Executa testes em modo watch
 pnpm run test:coverage # Executa testes com cobertura
+
+## 📊 Status dos Testes
+
+✅ **Testes Unitários** (5 testes)
+- Model DigimonPrisma: `getAllDigimon()` e `getDigimonByID()`
+- Cobertura: Casos de sucesso, erro e edge cases
+- Framework: Jest com mocks do Prisma Client
+
+✅ **Testes de Integração** (7 testes)
+- Endpoints da API: `/token`, `/digimon`, `/digimon/:id`, `/digimon/search/:name`
+- Cobertura: Autenticação JWT, CRUD operations, busca e tratamento de erros
+- Framework: Jest com fetch API contra servidor real
+
+📖 **Documentação**: Consulte `tests/README.md` para detalhes completos
 ```
 
 ## 🏗️ Arquitetura

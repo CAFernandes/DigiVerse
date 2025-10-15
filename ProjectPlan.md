@@ -66,8 +66,9 @@ Renovar completamente o projeto adicionando um frontend moderno e funcionalidade
 - [x] Lazy loading para árvores evolutivas - Implementado com Prisma includes
 
 #### Qualidade
-- [ ] Testes unitários (Jest) - Configurado, aguardando implementação
-- [ ] Testes de integração (Supertest/Fastify inject)
+- [x] Testes unitários (Jest) - 5 testes para DigimonPrisma model
+- [x] Testes de integração (fetch API) - 7 testes para endpoints da API
+- [x] Documentação dos testes (README.md) - Guia completo de execução e cenários
 - [ ] CI/CD com GitHub Actions
 - [x] Linting (ESLint) e formatação (Prettier) - Configurados
 - [ ] Husky para pre-commit hooks

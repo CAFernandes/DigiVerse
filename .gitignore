@@ -8,3 +8,5 @@ package-lock.json
 
 CLAUDE.md
 /src/generated/prisma
+
+coverage
