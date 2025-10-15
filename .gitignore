@@ -8,3 +8,4 @@ package-lock.json
 
 CLAUDE.md
 ProjectPlan.md
+/src/generated/prisma

@@ -1,0 +1,28 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const Digimons_1 = __importDefault(require("./controllers/Digimons"));
+const Level_1 = __importDefault(require("./controllers/Level"));
+const Index_1 = __importDefault(require("./controllers/Index"));
+const JWT_1 = __importDefault(require("./models/JWT"));
+const validToken_1 = __importDefault(require("./services/validToken"));
+const digimon = new Digimons_1.default;
+const level = new Level_1.default;
+const index = new Index_1.default;
+const jwts = new JWT_1.default;
+const routes = (0, express_1.Router)();
+routes.get('/', validToken_1.default, index.index);
+routes.get('/token', jwts.index);
+routes.get('/digimon', validToken_1.default, digimon.index);
+routes.post('/digimon', validToken_1.default, digimon.insert);
+routes.get('/digimon/:id', validToken_1.default, digimon.show);
+routes.put('/digimon/:id', validToken_1.default, digimon.update);
+routes.get('/digimon/search/:name', validToken_1.default, digimon.find);
+routes.get('/level', validToken_1.default, level.index);
+routes.post('/level', validToken_1.default, level.insert);
+routes.put('/level', validToken_1.default, level.update);
+routes.get('/level/:leveling', validToken_1.default, level.show);
+exports.default = routes;

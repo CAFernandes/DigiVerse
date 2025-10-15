@@ -19,39 +19,77 @@ model Level {
   @@map("level")
 }
 
+// Type model - Vaccine/Virus/Data/Free
+model Type {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  digimons Digimon[]
+
+  @@map("type")
+}
+
+// Attribute model - Fire/Water/Plant/etc
+model Attribute {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  digimons Digimon[]
+
+  @@map("attribute")
+}
+
+// EvolutionType model - Normal/DNA/Armor/etc
+model EvolutionType {
+  id            Int             @id @default(autoincrement())
+  name          String          @unique
+  description   String?
+  digievolutions Digievolution[]
+
+  @@map("evolution_type")
+}
+
 // Digimon model - Core entity
 model Digimon {
-  id        Int     @id @default(autoincrement())
-  name      String
-  levelId   Int     @map("level")
-  level     Level   @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  levelId     Int     @map("level")
+  typeId      Int?    @map("type")
+  attributeId Int?    @map("attribute")
+
+  level       Level      @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  type        Type?      @relation(fields: [typeId], references: [id], onDelete: SetNull)
+  attribute   Attribute? @relation(fields: [attributeId], references: [id], onDelete: SetNull)
 
   // Evolution relationships
-  evolvesTo     Digievolution[] @relation("DigimonEvolvesTo")
-  evolvesFrom   Digievolution[] @relation("DigimonEvolvesFrom")
+  evolvesTo   Digievolution[] @relation("DigimonEvolvesTo")
+  evolvesFrom Digievolution[] @relation("DigimonEvolvesFrom")
 
   @@index([name], name: "Search by Name")
   @@index([levelId], name: "Search by Level")
+  @@index([typeId], name: "Search by Type")
+  @@index([attributeId], name: "Search by Attribute")
   @@map("digimon")
 }
 
 // Digievolution model - Many-to-many evolution relationships
 model Digievolution {
-  id          Int      @id @default(autoincrement())
-  digimonId   Int      @map("digimon")
-  afterId     Int?     @map("after")
+  id              Int      @id @default(autoincrement())
+  digimonId       Int      @map("digimon")
+  afterId         Int?     @map("after")
+  evolutionTypeId Int      @map("evolution_type")
 
-  digimon     Digimon  @relation("DigimonEvolvesTo", fields: [digimonId], references: [id], onDelete: Cascade)
-  after       Digimon? @relation("DigimonEvolvesFrom", fields: [afterId], references: [id], onDelete: Cascade)
+  digimon         Digimon       @relation("DigimonEvolvesTo", fields: [digimonId], references: [id], onDelete: Cascade)
+  after           Digimon?      @relation("DigimonEvolvesFrom", fields: [afterId], references: [id], onDelete: Cascade)
+  evolutionType   EvolutionType @relation(fields: [evolutionTypeId], references: [id], onDelete: Restrict)
 
-  @@unique([digimonId, afterId])
+  @@unique([digimonId, afterId, evolutionTypeId])
+  @@index([evolutionTypeId], name: "Search by Evolution Type")
   @@map("digievolutions")
 }
 
 // Signature model
 model Signature {
-  id    Int    @id @default(autoincrement())
-  key   String @unique
+  id  Int    @id @default(autoincrement())
+  key String @unique
 
-  @@map("signture")
+  @@map("signature")
 }

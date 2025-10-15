@@ -183,6 +183,15 @@ class DigimonPrisma {
 
     try {
       const result = await prisma.$transaction(async (tx) => {
+        // Get default evolution type (Normal)
+        const normalEvolutionType = await tx.evolutionType.findFirst({
+          where: { name: 'Normal' }
+        });
+
+        if (!normalEvolutionType) {
+          throw new Error('Normal evolution type not found');
+        }
+
         // Create digimon
         const newDigimon = await tx.digimon.create({
           data: {
@@ -196,7 +205,8 @@ class DigimonPrisma {
           await tx.digievolution.createMany({
             data: digievolutions.map(evo => ({
               digimonId: newDigimon.id,
-              afterId: evo.after
+              afterId: evo.after,
+              evolutionTypeId: normalEvolutionType.id
             }))
           });
         }
@@ -206,7 +216,8 @@ class DigimonPrisma {
           await tx.digievolution.createMany({
             data: degievolutions.map(devo => ({
               digimonId: devo.before,
-              afterId: newDigimon.id
+              afterId: newDigimon.id,
+              evolutionTypeId: normalEvolutionType.id
             }))
           });
         }
@@ -225,6 +236,15 @@ class DigimonPrisma {
 
     try {
       await prisma.$transaction(async (tx) => {
+        // Get default evolution type (Normal)
+        const normalEvolutionType = await tx.evolutionType.findFirst({
+          where: { name: 'Normal' }
+        });
+
+        if (!normalEvolutionType) {
+          throw new Error('Normal evolution type not found');
+        }
+
         // Update digimon
         await tx.digimon.update({
           where: { id },
@@ -242,7 +262,8 @@ class DigimonPrisma {
           await tx.digievolution.createMany({
             data: digievolutions.map(evo => ({
               digimonId: id,
-              afterId: evo.after
+              afterId: evo.after,
+              evolutionTypeId: normalEvolutionType.id
             })),
             skipDuplicates: true
           });
@@ -253,7 +274,8 @@ class DigimonPrisma {
           await tx.digievolution.createMany({
             data: degievolutions.map(devo => ({
               digimonId: devo.before,
-              afterId: id
+              afterId: id,
+              evolutionTypeId: normalEvolutionType.id
             })),
             skipDuplicates: true
           });
