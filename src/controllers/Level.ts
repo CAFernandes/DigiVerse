@@ -1,7 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import Level from '../models/Level';
+import LevelPrisma from '../models/LevelPrisma';
 
-const level = new Level();
+const level = new LevelPrisma();
 
 class Levels {
   async index(req: FastifyRequest, res: FastifyReply) {
