@@ -7,6 +7,8 @@ import * as dotenv from "dotenv";
 import Digimon from './Routes/Digimon';
 import Level from './Routes/Level';
 import Index from './Routes/Index';
+import validationPlugin from './plugins/validation';
+import { handleError } from './errors/errorHandler';
 
 dotenv.config();
 
@@ -19,6 +21,12 @@ app.register(fastifyHelmet);
 app.register(fastifyCors);
 app.register(fastifyJwt, {
   secret: process.env.JWT_SECRET || 'your-secret-key'
+});
+app.register(validationPlugin);
+
+// Global error handler
+app.setErrorHandler((error, request, reply) => {
+  return handleError(error, reply);
 });
 
 // Static files

@@ -11,34 +11,34 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const DigimonPrisma_1 = __importDefault(require("../models/DigimonPrisma"));
+const AppError_1 = require("../errors/AppError");
 const digi = new DigimonPrisma_1.default();
 class Digimons {
     async index(req, res) {
         const digimons = await digi.getAllDigimon();
         if (digimons.length === 0) {
-            return res.status(404).send({ status: false, message: 'Not found digimons in database' });
+            throw new AppError_1.NotFoundError('Digimons');
         }
-        else {
-            return res.status(200).send({ status: true, message: 'Digimon(s) find(s)', founds: digimons.length, digimons });
-        }
+        return res.status(200).send({
+            status: true,
+            message: 'Digimon(s) encontrado(s)',
+            founds: digimons.length,
+            digimons
+        });
     }
     async show(req, res) {
         const { id } = req.params;
         if (isNaN(Number(id))) {
-            return res.status(406).send({ status: false, message: 'Not a number id' });
+            throw new AppError_1.InvalidInputError('ID deve ser um número válido');
         }
         const selected = await digi.getDigimonByID(Number(id));
-        if (selected.status) {
-            const digievoltuions = await digi.getDigievolutions(Number(id));
-            const degeevolutions = await digi.getDegeevolutions(Number(id));
-            return res.status(200).send({
-                status: true, message: 'Digimon find',
-                digimon: Object.assign(Object.assign({}, selected.digimon), { digievoltuions, degeevolutions })
-            });
-        }
-        else {
-            return res.status(404).send(selected);
-        }
+        const digievoltuions = await digi.getDigievolutions(Number(id));
+        const degeevolutions = await digi.getDegeevolutions(Number(id));
+        return res.status(200).send({
+            status: true,
+            message: 'Digimon encontrado',
+            digimon: Object.assign(Object.assign({}, selected.digimon), { digievoltuions, degeevolutions })
+        });
     }
     async find(req, res) {
         var _a, e_1, _b, _c;
@@ -78,41 +78,26 @@ class Digimons {
         }
     }
     async insert(req, res) {
-        const { status, digimon, error } = await digi.insert(req.body);
-        if (status) {
-            return res.status(201).send({
-                status,
-                message: 'Digimon inserido com sucess',
-                id: digimon
-            });
-        }
-        else {
-            return res.status(500).send({
-                status,
-                message: 'Houve erro ao inserir o digimon',
-                error
-            });
-        }
+        const result = await digi.insert(req.body);
+        return res.status(201).send({
+            status: true,
+            message: 'Digimon inserido com sucesso',
+            id: result.digimon
+        });
     }
     async update(req, res) {
         const { digimon, id } = req.body;
-        const updated = await digi.update(digimon, id);
-        if (updated.status) {
-            res.status(201).send(updated);
-        }
-        else {
-            res.status(400).send(updated);
-        }
+        const result = await digi.update(digimon, id);
+        return res.status(200).send({
+            status: true,
+            message: 'Digimon atualizado com sucesso',
+            id: result.digimon
+        });
     }
     async delete(req, res) {
         const { id } = req.body;
-        const deleted = await digi.delete(id);
-        if (deleted.status) {
-            res.status(200).send(deleted);
-        }
-        else {
-            res.status(500).send(deleted);
-        }
+        const result = await digi.delete(id);
+        return res.status(200).send(result);
     }
 }
 exports.default = Digimons;

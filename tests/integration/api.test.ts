@@ -32,7 +32,7 @@ describe('API Integration Tests', () => {
       expect(response.status).toBe(200);
       const data = await response.json();
       expect(data.status).toBe(true);
-      expect(data.message).toBe('Digimon(s) find(s)');
+                  expect(data.message).toBe('Digimon(s) encontrado(s)');
       expect(Array.isArray(data.digimons)).toBe(true);
       expect(data.founds).toBeGreaterThan(0);
     });
@@ -59,7 +59,7 @@ describe('API Integration Tests', () => {
       expect(response.status).toBe(200);
       const data = await response.json();
       expect(data.status).toBe(true);
-      expect(data.message).toBe('Digimon find');
+      expect(data.message).toBe('Digimon encontrado');
       expect(data.digimon).toHaveProperty('id', 1);
       expect(data.digimon).toHaveProperty('name');
       expect(data.digimon).toHaveProperty('digievoltuions');
@@ -114,7 +114,7 @@ describe('API Integration Tests', () => {
       const { token } = await tokenResponse.json();
 
       // Then search for non-existent digimon
-      const response = await fetch(`${BASE_URL}/digimon/search/NonExistentDigimon12345`, {
+      const response = await fetch(`${BASE_URL}/digimon/search/NonExistentDigimon`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

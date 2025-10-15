@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const prisma_1 = __importDefault(require("../database/prisma"));
+const AppError_1 = require("../errors/AppError");
 class DigimonPrisma {
     async getAllDigimon() {
         const digimons = await prisma_1.default.digimon.findMany({
@@ -42,7 +43,7 @@ class DigimonPrisma {
                 }
             });
             if (!digimon) {
-                return { status: false, message: 'Digimon not found in database' };
+                throw new AppError_1.NotFoundError('Digimon');
             }
             return {
                 status: true,
@@ -55,7 +56,10 @@ class DigimonPrisma {
             };
         }
         catch (error) {
-            return { status: false, message: 'Digimon not found in database' };
+            if (error instanceof AppError_1.AppError) {
+                throw error;
+            }
+            throw new AppError_1.DatabaseError('Erro ao buscar Digimon por ID', error);
         }
     }
     async getDigimonsByName(name) {
@@ -206,7 +210,14 @@ class DigimonPrisma {
             return { status: true, digimon: result.id };
         }
         catch (error) {
-            return { status: false, error };
+            if (error instanceof AppError_1.AppError) {
+                throw error;
+            }
+            // Verifica se é erro de unicidade (nome duplicado)
+            if ((error === null || error === void 0 ? void 0 : error.code) === 'P2002') {
+                throw new AppError_1.AlreadyExistsError('Digimon com este nome');
+            }
+            throw new AppError_1.DatabaseError('Erro ao inserir Digimon', error);
         }
     }
     async update(digimon, id) {
@@ -256,7 +267,18 @@ class DigimonPrisma {
             return { status: true, digimon: id };
         }
         catch (error) {
-            return { status: false, error };
+            if (error instanceof AppError_1.AppError) {
+                throw error;
+            }
+            // Verifica se o Digimon existe
+            if ((error === null || error === void 0 ? void 0 : error.code) === 'P2025') {
+                throw new AppError_1.NotFoundError('Digimon');
+            }
+            // Verifica se é erro de unicidade (nome duplicado)
+            if ((error === null || error === void 0 ? void 0 : error.code) === 'P2002') {
+                throw new AppError_1.AlreadyExistsError('Digimon com este nome');
+            }
+            throw new AppError_1.DatabaseError('Erro ao atualizar Digimon', error);
         }
     }
     async delete(id) {
@@ -271,11 +293,14 @@ class DigimonPrisma {
             };
         }
         catch (error) {
-            console.log(error);
-            return {
-                status: false,
-                message: (error === null || error === void 0 ? void 0 : error.message) || 'Database error'
-            };
+            if (error instanceof AppError_1.AppError) {
+                throw error;
+            }
+            // Verifica se o Digimon existe
+            if ((error === null || error === void 0 ? void 0 : error.code) === 'P2025') {
+                throw new AppError_1.NotFoundError('Digimon');
+            }
+            throw new AppError_1.DatabaseError('Erro ao deletar Digimon', error);
         }
     }
 }

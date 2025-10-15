@@ -45,6 +45,7 @@ const dotenv = __importStar(require("dotenv"));
 const Digimon_1 = __importDefault(require("./Routes/Digimon"));
 const Level_1 = __importDefault(require("./Routes/Level"));
 const Index_1 = __importDefault(require("./Routes/Index"));
+const validation_1 = __importDefault(require("./plugins/validation"));
 dotenv.config();
 const app = (0, fastify_1.default)({
     logger: true
@@ -55,6 +56,7 @@ app.register(cors_1.default);
 app.register(jwt_1.default, {
     secret: process.env.JWT_SECRET || 'your-secret-key'
 });
+app.register(validation_1.default);
 // Static files
 app.register(Promise.resolve().then(() => __importStar(require('@fastify/static'))), {
     root: path_1.default.resolve(__dirname, '..', 'images'),

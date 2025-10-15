@@ -22,7 +22,7 @@ Renovar completamente o projeto adicionando um frontend moderno e funcionalidade
 - [x] Migrar para Fastify (framework moderno e performático)
 - [x] Migrar para pnpm (gerenciador de pacotes eficiente)
 - [x] Implementar arquitetura em camadas (Controller → Service → Repository)
-- [ ] Adicionar validação de dados com Zod ou Joi
+- [x] Adicionar validação de dados com Zod ou Joi
 - [ ] Implementar tratamento de erros centralizado
 - [ ] Configurar logs estruturados (Winston ou Pino)
 
@@ -57,7 +57,7 @@ Renovar completamente o projeto adicionando um frontend moderno e funcionalidade
 - [ ] Refresh token JWT
 - [ ] Rate limiting por endpoint
 - [ ] Sanitização de inputs
-- [ ] Validação de dados com Zod
+- [x] Validação de dados com Zod
 
 #### Performance
 - [ ] Cache com Redis para queries frequentes
@@ -202,9 +202,9 @@ model Digievolution {
 7. ✅ Endpoints básicos testados e funcionais
 
 ### Fase 1 - Fundação Backend (Sprint 1-2) - ATUAL
-1. [ ] Implementar testes unitários (Jest já configurado)
-2. [ ] Implementar testes de integração (Fastify inject)
-3. [ ] Adicionar validação de dados com Zod
+1. [x] Implementar testes unitários (Jest já configurado)
+2. [x] Implementar testes de integração (Fastify inject)
+3. [x] Adicionar validação de dados com Zod
 4. [ ] Implementar tratamento de erros centralizado
 5. [ ] Documentação Swagger/OpenAPI 3.0
 

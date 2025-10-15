@@ -1,5 +1,6 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import DigimonPrisma from '../models/DigimonPrisma';
+import { NotFoundError, InvalidInputError } from '../errors/AppError';
 
 interface DigimonInterface {
   "name": string,
@@ -14,30 +15,31 @@ class Digimons {
   async index(req: FastifyRequest, res: FastifyReply) {
     const digimons = await digi.getAllDigimon();
     if (digimons.length === 0) {
-      return res.status(404).send({ status: false, message: 'Not found digimons in database' });
-    } else {
-      return res.status(200).send({ status: true, message: 'Digimon(s) find(s)', founds: digimons.length, digimons });
+      throw new NotFoundError('Digimons');
     }
+    return res.status(200).send({
+      status: true,
+      message: 'Digimon(s) encontrado(s)',
+      founds: digimons.length,
+      digimons
+    });
   }
   async show(req: FastifyRequest, res: FastifyReply) {
     const { id } = req.params as { id: string };
 
     if (isNaN(Number(id))) {
-      return res.status(406).send({ status: false, message: 'Not a number id' });
+      throw new InvalidInputError('ID deve ser um número válido');
     }
 
     const selected = await digi.getDigimonByID(Number(id));
-    if (selected.status) {
-      const digievoltuions = await digi.getDigievolutions(Number(id));
-      const degeevolutions = await digi.getDegeevolutions(Number(id));
+    const digievoltuions = await digi.getDigievolutions(Number(id));
+    const degeevolutions = await digi.getDegeevolutions(Number(id));
 
-      return res.status(200).send({
-        status: true, message: 'Digimon find',
-        digimon: { ...selected.digimon, digievoltuions, degeevolutions }
-      });
-    } else {
-      return res.status(404).send(selected);
-    }
+    return res.status(200).send({
+      status: true,
+      message: 'Digimon encontrado',
+      digimon: { ...selected.digimon, digievoltuions, degeevolutions }
+    });
   }
   async find(req: FastifyRequest, res: FastifyReply) {
     const { name } = req.params as { name: string };
@@ -63,38 +65,26 @@ class Digimons {
     }
   }
   async insert(req: FastifyRequest, res: FastifyReply) {
-    const { status, digimon, error } = await digi.insert(req.body as DigimonInterface);
-    if (status) {
-      return res.status(201).send({
-        status,
-        message: 'Digimon inserido com sucess',
-        id: digimon
-      });
-    } else {
-      return res.status(500).send({
-        status,
-        message: 'Houve erro ao inserir o digimon',
-        error
-      });
-    }
+    const result = await digi.insert(req.body as DigimonInterface);
+    return res.status(201).send({
+      status: true,
+      message: 'Digimon inserido com sucesso',
+      id: result.digimon
+    });
   }
   async update(req: FastifyRequest, res: FastifyReply) {
     const { digimon, id } = req.body as { digimon: any; id: number };
-    const updated = await digi.update(digimon, id);
-    if (updated.status) {
-      res.status(201).send(updated);
-    } else {
-      res.status(400).send(updated);
-    }
+    const result = await digi.update(digimon, id);
+    return res.status(200).send({
+      status: true,
+      message: 'Digimon atualizado com sucesso',
+      id: result.digimon
+    });
   }
   async delete(req: FastifyRequest, res: FastifyReply) {
     const { id } = req.body as { id: number };
-    const deleted = await digi.delete(id);
-    if (deleted.status) {
-      res.status(200).send(deleted);
-    } else {
-      res.status(500).send(deleted);
-    }
+    const result = await digi.delete(id);
+    return res.status(200).send(result);
   }
 }
 

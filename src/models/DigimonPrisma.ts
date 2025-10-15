@@ -1,4 +1,11 @@
 import prisma from '../database/prisma';
+import {
+  NotFoundError,
+  DatabaseError,
+  AlreadyExistsError,
+  ValidationError,
+  AppError
+} from '../errors/AppError';
 
 interface DigimonInterface {
   "name": string,
@@ -48,7 +55,7 @@ class DigimonPrisma {
       });
 
       if (!digimon) {
-        return { status: false, message: 'Digimon not found in database' };
+        throw new NotFoundError('Digimon');
       }
 
       return {
@@ -61,7 +68,10 @@ class DigimonPrisma {
         }
       };
     } catch (error) {
-      return { status: false, message: 'Digimon not found in database' };
+      if (error instanceof AppError) {
+        throw error;
+      }
+      throw new DatabaseError('Erro ao buscar Digimon por ID', error);
     }
   }
 
@@ -226,8 +236,15 @@ class DigimonPrisma {
       });
 
       return { status: true, digimon: result.id };
-    } catch (error) {
-      return { status: false, error };
+    } catch (error: any) {
+      if (error instanceof AppError) {
+        throw error;
+      }
+      // Verifica se é erro de unicidade (nome duplicado)
+      if (error?.code === 'P2002') {
+        throw new AlreadyExistsError('Digimon com este nome');
+      }
+      throw new DatabaseError('Erro ao inserir Digimon', error);
     }
   }
 
@@ -283,8 +300,19 @@ class DigimonPrisma {
       });
 
       return { status: true, digimon: id };
-    } catch (error) {
-      return { status: false, error };
+    } catch (error: any) {
+      if (error instanceof AppError) {
+        throw error;
+      }
+      // Verifica se o Digimon existe
+      if (error?.code === 'P2025') {
+        throw new NotFoundError('Digimon');
+      }
+      // Verifica se é erro de unicidade (nome duplicado)
+      if (error?.code === 'P2002') {
+        throw new AlreadyExistsError('Digimon com este nome');
+      }
+      throw new DatabaseError('Erro ao atualizar Digimon', error);
     }
   }
 
@@ -300,11 +328,14 @@ class DigimonPrisma {
         deleted: 1
       };
     } catch (error: any) {
-      console.log(error);
-      return {
-        status: false,
-        message: error?.message || 'Database error'
-      };
+      if (error instanceof AppError) {
+        throw error;
+      }
+      // Verifica se o Digimon existe
+      if (error?.code === 'P2025') {
+        throw new NotFoundError('Digimon');
+      }
+      throw new DatabaseError('Erro ao deletar Digimon', error);
     }
   }
 }

@@ -1,4 +1,5 @@
 import DigimonPrisma from '../../../src/models/DigimonPrisma';
+import { NotFoundError } from '../../../src/errors/AppError';
 
 // Mock do Prisma Client
 jest.mock('../../../src/database/prisma', () => ({
@@ -7,6 +8,7 @@ jest.mock('../../../src/database/prisma', () => ({
     digimon: {
       findMany: jest.fn(),
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
     },
   },
 }));
@@ -124,26 +126,17 @@ describe('DigimonPrisma Model', () => {
       });
     });
 
-    it('should return error when digimon not found', async () => {
+    it('should throw NotFoundError when digimon not found', async () => {
       mockDigimon.findUnique.mockResolvedValue(null);
 
-      const result = await digimonModel.getDigimonByID(999);
-
-      expect(result).toEqual({
-        status: false,
-        message: 'Digimon not found in database'
-      });
+      await expect(digimonModel.getDigimonByID(999)).rejects.toThrow(NotFoundError);
+      await expect(digimonModel.getDigimonByID(999)).rejects.toThrow('Digimon não encontrado');
     });
 
     it('should handle database errors', async () => {
       mockDigimon.findUnique.mockRejectedValue(new Error('Database error'));
 
-      const result = await digimonModel.getDigimonByID(1);
-
-      expect(result).toEqual({
-        status: false,
-        message: 'Digimon not found in database'
-      });
+      await expect(digimonModel.getDigimonByID(1)).rejects.toThrow('Erro ao buscar Digimon por ID');
     });
   });
 });
