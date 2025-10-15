@@ -1,0 +1,14 @@
+{
+  "name": "@digimon/web",
+  "version": "1.0.0",
+  "description": "Frontend web para o universo Digimon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "echo 'Web app em desenvolvimento...' && exit 0",
+    "build": "echo 'Build web...' && exit 0",
+    "preview": "echo 'Preview web...' && exit 0"
+  },
+  "author": "Caio Alberto Fernandes",
+  "license": "MIT"
+}

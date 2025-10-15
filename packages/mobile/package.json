@@ -1,0 +1,11 @@
+{
+  "name": "@digimon/mobile",
+  "version": "1.0.0",
+  "description": "Aplicação mobile para o universo Digimon",
+  "private": true,
+  "scripts": {
+    "dev": "echo 'Mobile app em desenvolvimento...' && exit 0"
+  },
+  "author": "Caio Alberto Fernandes",
+  "license": "MIT"
+}

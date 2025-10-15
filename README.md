@@ -1,194 +1,219 @@
+# 🦖 Digimon Digitais - Monorepo
 
-# API REST Digimon(s)
-Projeto prático de desenvolvimento de API - REST usando JWT para validar as requisições para a API.
+> Ecossistema completo para exploração do universo Digimon com API REST moderna e aplicações cliente multiplataforma
 
-## 🚀 Instalação e Configuração
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![pnpm](https://img.shields.io/badge/pnpm-10.12.1-orange.svg)](https://pnpm.io/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue.svg)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org/)
+
+## 📖 Índice
+
+- [Sobre o Projeto](#sobre-o-projeto)
+- [Arquitetura](#arquitetura)
+- [Começando](#começando)
+- [Documentação](#documentação)
+- [Scripts Disponíveis](#scripts-disponíveis)
+- [Contribuindo](#contribuindo)
+- [Licença](#licença)
+
+## 🎯 Sobre o Projeto
+
+O **Digimon Digitais** é um monorepo que fornece:
+
+- **API REST completa** para dados de Digimon (325+ Digimons, evoluções, tipos, atributos)
+- **Aplicação Web** moderna em React + TypeScript
+- **Aplicações Mobile** (em desenvolvimento)
+- **Infraestrutura Docker** pronta para produção
+
+### ✨ Características Principais
+
+- 🚀 **Performance**: Cache Redis, otimizações de query com Prisma
+- 🔒 **Segurança**: JWT com refresh tokens, rate limiting, validação Zod
+- 📊 **Observabilidade**: Logs estruturados com Pino, health checks
+- 🎨 **Documentação**: Swagger/OpenAPI 3.0 completo
+- 🐳 **DevOps**: Docker multi-stage builds, docker-compose
+- 🧪 **Qualidade**: Testes unitários e de integração, ESLint, Prettier
+
+## 🏗️ Arquitetura
+
+```
+digimon-digitais/
+├── packages/
+│   ├── backend/          # API REST (Fastify + Prisma + PostgreSQL)
+│   ├── web/              # App Web (React + Vite + TailwindCSS)
+│   └── mobile/           # Apps Mobile (React Native - em breve)
+├── docs/                 # Documentação adicional
+├── CODE_OF_CONDUCT.md   # Código de conduta
+└── README.md            # Este arquivo
+```
+
+### Stack Tecnológica
+
+#### Backend
+- **Runtime**: Node.js 18+
+- **Framework**: Fastify 5.6
+- **ORM**: Prisma 6.17
+- **Database**: PostgreSQL 15
+- **Cache**: Redis 7
+- **Validação**: Zod
+- **Testes**: Jest
+- **Logs**: Pino
+
+#### Frontend (Web)
+- **Framework**: React 18
+- **Build**: Vite
+- **Linguagem**: TypeScript
+- **Styling**: TailwindCSS
+- **State**: TanStack Query
+- **Routing**: React Router v6
+
+## 🚀 Começando
 
 ### Pré-requisitos
-- Node.js 18+
-- Docker e Docker Compose
-- pnpm (recomendado) ou npm
 
-### 1. Clone o repositório
+- [Node.js](https://nodejs.org/) >= 18.0.0
+- [pnpm](https://pnpm.io/) >= 8.0.0
+- [Docker](https://www.docker.com/) e Docker Compose (opcional, mas recomendado)
+
+### Instalação
+
+1. Clone o repositório:
 ```bash
-git clone https://github.com/CaioAFernandes/API-REST-Digimon.git
+git clone https://github.com/CAFernandes/API-REST-Digimon.git
 cd API-REST-Digimon
 ```
 
-### 2. Instale as dependências
+2. Instale as dependências:
 ```bash
 pnpm install
 ```
 
-### 3. Configure o ambiente
+3. Configure as variáveis de ambiente:
 ```bash
-cp .env.example .env
+# Backend
+cp packages/backend/.env.example packages/backend/.env
+# Edite packages/backend/.env com suas configurações
 ```
 
-Edite o arquivo `.env` com suas configurações:
-```env
-# Database Configuration
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=password
-DB_NAME=digimon_db
-
-# Server Configuration
-PORT=3000
-URL_APP=http://localhost
-
-# JWT Configuration
-JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
-```
-
-### 4. Configure o banco de dados com Docker
+4. Inicie os serviços de infraestrutura (PostgreSQL + Redis):
 ```bash
-# Inicie o PostgreSQL
-docker-compose up -d postgres
-
-# Aguarde o banco ficar pronto (cerca de 10-15 segundos)
+pnpm docker:backend:up
 ```
 
-### 5. Execute as migrações
+5. Execute as migrações do banco de dados:
 ```bash
-pnpm run knex:migrate
+cd packages/backend
+pnpm prisma:migrate
+pnpm db:seed  # Popula o banco com dados de exemplo
 ```
 
-### 6. Execute os seeds (dados iniciais)
+6. Inicie o servidor de desenvolvimento:
 ```bash
-pnpm run knex:seed
+# Backend
+pnpm backend:dev
+
+# Web (em outro terminal)
+pnpm web:dev
 ```
 
-### 7. Inicie o servidor
-```bash
-# Desenvolvimento
-pnpm run dev
+🎉 Pronto! A API estará rodando em `http://localhost:3000` e o frontend em `http://localhost:5173`
 
-# Produção
-pnpm run build
-pnpm start
-```
+## 📚 Documentação
 
-## 🗄️ Configuração do Banco de Dados
+### Documentação por Pacote
 
-### PostgreSQL (Recomendado)
-O projeto agora usa PostgreSQL com Docker para facilitar o desenvolvimento.
+- **[Backend Documentation](./packages/backend/README.md)** - Guia completo da API
+  - Endpoints disponíveis
+  - Autenticação e segurança
+  - Schemas e validações
+  - Deploy e Docker
 
-#### Usando Docker Compose:
-```bash
-docker-compose up -d postgres
-```
+- **[Web Documentation](./packages/web/README.md)** - Guia do frontend web
+  - Estrutura de componentes
+  - Gerenciamento de estado
+  - Build e deploy
 
-#### Conexão direta (se preferir):
-```typescript
-const Connection = knex({
-  client: 'pg',
-  connection: {
-    host: process.env.DB_HOST,
-    port: parseInt(process.env.DB_PORT),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
-  }
-})
-```
+- **[Mobile Documentation](./packages/mobile/README.md)** - Em desenvolvimento
 
-### SQLite3 (Alternativo para desenvolvimento rápido)
-```typescript
-const Connection = knex({
-  client: 'sqlite3',
-  connection: {
-    filename: './database.sqlite'
-  },
-  useNullAsDefault: true
-})
-```
+### Documentação Adicional
 
-## 📊 Comandos Disponíveis
+- **[Swagger/OpenAPI](http://localhost:3000/docs)** - Documentação interativa da API (após iniciar o backend)
+- **[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)** - Código de conduta da comunidade
+- **[CONTRIBUTING.md](./CONTRIBUTING.md)** - Guia para contribuidores
+- **[ProjectPlan.md](./ProjectPlan.md)** - Roadmap e planejamento do projeto
+
+## 🛠️ Scripts Disponíveis
+
+### Backend
 
 ```bash
-# Desenvolvimento
-pnpm run dev          # Inicia servidor com hot reload
-pnpm run serve        # Inicia servidor em modo produção
-
-# Banco de dados
-pnpm run knex:migrate # Executa migrações
-pnpm run knex:seed    # Popula banco com dados iniciais
-pnpm run knex:rollback # Reverte última migração
-
-# Qualidade de código
-pnpm run lint         # Executa ESLint
-pnpm run lint:fix     # Corrige problemas de linting
-pnpm run format       # Formata código com Prettier
-
-# Testes
-pnpm run test         # Executa testes (12 testes: 5 unitários + 7 integração)
-pnpm run test:watch   # Executa testes em modo watch
-pnpm run test:coverage # Executa testes com cobertura
-
-## 📊 Status dos Testes
-
-✅ **Testes Unitários** (5 testes)
-- Model DigimonPrisma: `getAllDigimon()` e `getDigimonByID()`
-- Cobertura: Casos de sucesso, erro e edge cases
-- Framework: Jest com mocks do Prisma Client
-
-✅ **Testes de Integração** (7 testes)
-- Endpoints da API: `/token`, `/digimon`, `/digimon/:id`, `/digimon/search/:name`
-- Cobertura: Autenticação JWT, CRUD operations, busca e tratamento de erros
-- Framework: Jest com fetch API contra servidor real
-
-📖 **Documentação**: Consulte `tests/README.md` para detalhes completos
+pnpm backend:dev          # Inicia servidor em modo desenvolvimento
+pnpm backend:build        # Build para produção
+pnpm backend:start        # Inicia servidor de produção
+pnpm backend:test         # Executa testes
+pnpm backend:lint         # Verifica código com ESLint
+pnpm backend:format       # Formata código com Prettier
 ```
 
-## 🏗️ Arquitetura
+### Web
 
-- **Framework**: Fastify (Node.js moderno e performático)
-- **ORM**: Knex.js (query builder)
-- **Banco**: PostgreSQL
-- **Autenticação**: JWT
-- **Container**: Docker
-- **Gerenciador de pacotes**: pnpm
-
-## 🔧 Desenvolvimento
-
-### Estrutura do Projeto
-```
-src/
-├── controllers/     # Lógica de negócio
-├── database/        # Configurações e migrações
-├── models/         # Modelos de dados
-├── routes/         # Definição de rotas
-├── services/       # Serviços utilitários
-└── server.ts       # Ponto de entrada da aplicação
+```bash
+pnpm web:dev             # Inicia dev server
+pnpm web:build           # Build para produção
+pnpm web:preview         # Preview do build de produção
 ```
 
-### Próximos Passos na Modernização
-- [ ] Migração completa para Fastify
-- [ ] Implementação do Prisma ORM
-- [ ] Testes automatizados (TDD)
-- [ ] Documentação com Swagger
-- [ ] CI/CD com GitHub Actions
-`yarn knex:seed or npm run knex:seed`
+### Docker
 
-## Rodando a Aplicação
-- Production Mode
-`yarn start or npm start`
-- Dev Mode
-`yarn dev or npm run dev`
+```bash
+pnpm docker:backend:build # Build da imagem Docker do backend
+pnpm docker:backend:up    # Inicia containers (PostgreSQL + Redis + Backend)
+pnpm docker:backend:down  # Para containers
+pnpm docker:backend:logs  # Visualiza logs
+```
+
+### Utilidades
+
+```bash
+pnpm lint:all            # Lint em todos os pacotes
+pnpm format:all          # Formata todos os pacotes
+pnpm test:all            # Testes em todos os pacotes
+pnpm clean               # Limpa node_modules e builds
+```
+
+## 🤝 Contribuindo
+
+Contribuições são sempre bem-vindas! Por favor, leia nosso [Guia de Contribuição](./CONTRIBUTING.md) e o [Código de Conduta](./CODE_OF_CONDUCT.md) antes de enviar um Pull Request.
+
+### Como Contribuir
+
+1. Fork o projeto
+2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
+3. Commit suas mudanças (`git commit -m 'feat: Add some AmazingFeature'`)
+4. Push para a branch (`git push origin feature/AmazingFeature`)
+5. Abra um Pull Request
+
+## 📝 Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](./LICENSE) para mais detalhes.
+
+## 👨‍💻 Autor
+
+**Caio Alberto Fernandes**
+
+- Email: caiofernandes.dev@gmail.com
+- GitHub: [@CAFernandes](https://github.com/CAFernandes)
+
+## 🙏 Agradecimentos
+
+- Comunidade Digimon
+- Todos os contribuidores
+- [Fastify Team](https://www.fastify.io/)
+- [Prisma Team](https://www.prisma.io/)
 
 ---
-### MIT License
-*Copyright (c) 2020 Caio Alberto Fernandes*
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+<p align="center">
+  Feito com ❤️ e ☕ por <a href="https://github.com/CAFernandes">Caio Fernandes</a>
+</p>
