@@ -1,5 +1,5 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import Digimon from '../models/Digimon';
+import DigimonPrisma from '../models/DigimonPrisma';
 
 interface DigimonInterface {
   "name": string,
@@ -8,7 +8,7 @@ interface DigimonInterface {
   "degievolutions": { before: number }[]
 }
 
-const digi = new Digimon();
+const digi = new DigimonPrisma();
 
 class Digimons {
   async index(req: FastifyRequest, res: FastifyReply) {
