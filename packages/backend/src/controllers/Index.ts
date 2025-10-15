@@ -2,7 +2,7 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import os from 'os';
 import dns from 'dns';
 
-var ip = '';
+let ip = '';
 dns.lookup(os.hostname(), { family: 0 }, (err, add, fam) => {
   ip = add;
 });

@@ -80,7 +80,7 @@ class Digimons {
     }
 
     const banco = await digi.getDigimonsByName(String(name));
-    let digimons = Array();
+    const digimons = [];
     for await (const digimon of banco) {
       const digievoltuions = await digi.getDigievolutions(digimon.id);
       const degeevolutions = await digi.getDegeevolutions(digimon.id);
