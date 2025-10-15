@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # PostgreSQL Database
   postgres:
@@ -28,7 +26,7 @@ services:
     image: redis:7-alpine
     container_name: digimon_redis
     restart: unless-stopped
-    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-}
+    command: redis-server --appendonly yes
     ports:
       - "${REDIS_PORT:-6379}:6379"
     volumes:
@@ -41,31 +39,33 @@ services:
       timeout: 3s
       retries: 5
 
-  # Backend API (optional - uncomment to run backend in Docker)
-  # backend:
-  #   build:
-  #     context: .
-  #     dockerfile: Dockerfile
-  #   container_name: digimon_backend
-  #   restart: unless-stopped
-  #   ports:
-  #     - "${PORT:-3000}:3000"
-  #   environment:
-  #     NODE_ENV: production
-  #     DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-password}@postgres:5432/${DB_NAME:-digimon_db}
-  #     REDIS_HOST: redis
-  #     REDIS_PORT: 6379
-  #     JWT_SECRET: ${JWT_SECRET}
-  #     PORT: 3000
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
-  #   networks:
-  #     - digimon_network
-  #   volumes:
-  #     - ./images:/app/images:ro
+  # Backend API
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: digimon_backend
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3333}:3333"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-password}@postgres:5432/${DB_NAME:-digimon_db}
+      REDIS_URL: redis://redis:6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      JWT_SECRET: ${JWT_SECRET:-your-secret-key-here}
+      PORT: 3333
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - digimon_network
+    volumes:
+      - ./images:/app/images
 
 volumes:
   postgres_data:

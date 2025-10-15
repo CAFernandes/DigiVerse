@@ -9,12 +9,15 @@ class Levels {
    * GET /levels - List all levels with Digimon count
    */
   async index(req: FastifyRequest, res: FastifyReply) {
-    const cacheKey = req.cache.generateKey('levels', 'all');
+    // Verifica se o cache está disponível
+    if (req.cache && req.cache.generateKey) {
+      const cacheKey = req.cache.generateKey('levels', 'all');
 
-    // Try cache first
-    const cachedResult = await req.cache.get(cacheKey);
-    if (cachedResult) {
-      return res.status(200).send(cachedResult);
+      // Try cache first
+      const cachedResult = await req.cache.get(cacheKey);
+      if (cachedResult) {
+        return res.status(200).send(cachedResult);
+      }
     }
 
     const levels = await levelModel.getAllLevels();
@@ -30,8 +33,11 @@ class Levels {
       }))
     };
 
-    // Cache for 15 minutes (levels change rarely)
-    await req.cache.set(cacheKey, result, 900);
+    // Cache for 15 minutes (levels change rarely) se disponível
+    if (req.cache && req.cache.set) {
+      const cacheKey = req.cache.generateKey('levels', 'all');
+      await req.cache.set(cacheKey, result, 900);
+    }
 
     return res.status(200).send(result);
   }

@@ -163,6 +163,9 @@ app.register(Index);
 // Start server
 const start = async () => {
   try {
+    // Wait for all plugins to be ready
+    await app.ready();
+
     const port = process.env.PORT ? parseInt(process.env.PORT) : 3333;
     await app.listen({ port, host: '0.0.0.0' });
     console.log(`${process.env.URL_APP}${process.env.PORT}`);

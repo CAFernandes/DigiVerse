@@ -49,15 +49,18 @@ const indexRoutes: FastifyPluginAsync = async (fastify) => {
           200: {
             type: 'object',
             properties: {
-              status: { type: 'boolean', example: true },
-              message: { type: 'string', example: 'Token gerado com sucesso' },
-              token: { type: 'string', example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' }
+              accessToken: { type: 'string', description: 'Access token JWT' },
+              refreshToken: { type: 'string', description: 'Refresh token' },
+              expiresIn: { type: 'string', description: 'Token expiration time' },
+              tokenType: { type: 'string', description: 'Type of token (Bearer)' }
             }
           }
         }
       }
     },
-    jwts.index.bind(jwts)
+    async (request, reply) => {
+      return jwts.index(request, reply);
+    }
   );
 };
 

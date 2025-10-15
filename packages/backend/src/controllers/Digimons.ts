@@ -13,12 +13,15 @@ const digi = new DigimonPrisma();
 
 class Digimons {
   async index(req: FastifyRequest, res: FastifyReply) {
-    const cacheKey = req.cache.generateKey('digimons', 'all');
+    // Verifica se o cache está disponível
+    if (req.cache && req.cache.generateKey) {
+      const cacheKey = req.cache.generateKey('digimons', 'all');
 
-    // Tenta buscar do cache primeiro
-    const cachedResult = await req.cache.get(cacheKey);
-    if (cachedResult) {
-      return res.status(200).send(cachedResult);
+      // Tenta buscar do cache primeiro
+      const cachedResult = await req.cache.get(cacheKey);
+      if (cachedResult) {
+        return res.status(200).send(cachedResult);
+      }
     }
 
     const digimons = await digi.getAllDigimon();
@@ -33,8 +36,11 @@ class Digimons {
       digimons
     };
 
-    // Cache por 5 minutos (300 segundos)
-    await req.cache.set(cacheKey, result, 300);
+    // Cache por 5 minutos (300 segundos) se disponível
+    if (req.cache && req.cache.set) {
+      const cacheKey = req.cache.generateKey('digimons', 'all');
+      await req.cache.set(cacheKey, result, 300);
+    }
 
     return res.status(200).send(result);
   }

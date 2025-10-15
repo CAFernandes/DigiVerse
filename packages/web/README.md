@@ -1,48 +1,73 @@
-# 🌐 Digimon Web - Frontend
+# React + TypeScript + Vite
 
-> Aplicação web moderna para exploração do universo Digimon
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-**Status**: 🚧 Em desenvolvimento
+Currently, two official plugins are available:
 
-## 🎯 Planejamento
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-Esta aplicação web será construída com:
+## React Compiler
 
-- **Framework**: React 18+ com TypeScript
-- **Build Tool**: Vite
-- **Styling**: TailwindCSS
-- **State Management**: TanStack Query (React Query)
-- **Routing**: React Router v6
-- **Forms**: React Hook Form + Zod
-- **UI Components**: shadcn/ui
-- **Animações**: Framer Motion
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-## ✨ Funcionalidades Planejadas
+## Expanding the ESLint configuration
 
-### Página Inicial
-- Grid responsivo de Digimons
-- Filtros rápidos
-- Estatísticas gerais
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
 
-### Busca Avançada
-- Busca em tempo real
-- Filtros múltiplos (tipo, nível, atributo)
-- Ordenação customizável
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
 
-### Detalhes do Digimon
-- Informações completas
-- Árvore evolutiva interativa
-- Digimons relacionados
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
 
-### Extras
-- Modo escuro/claro
-- PWA support
-- Responsivo (mobile-first)
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+```
 
-## 📚 Documentação
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
-Em breve...
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
 
----
-
-[⬅ Voltar ao monorepo](../../README.md)
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+```

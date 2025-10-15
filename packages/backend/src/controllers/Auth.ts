@@ -1,7 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import RefreshTokenService from '../services/refreshToken';
 import prisma from '../database/prisma';
-import { AppError } from '../errors/AppError';
+import { AppError, ErrorCode, UnauthorizedError, ValidationError } from '../errors/AppError';
 
 class AuthController {
   private refreshTokenService: RefreshTokenService;
@@ -39,7 +39,7 @@ class AuthController {
         }
       });
     } catch (error) {
-      throw new AppError('Erro ao realizar login', 500);
+      throw new AppError('Erro ao realizar login', ErrorCode.INTERNAL_ERROR, 500);
     }
   }
 
@@ -56,14 +56,14 @@ class AuthController {
       const { refreshToken } = request.body;
 
       if (!refreshToken) {
-        throw new AppError('Refresh token não fornecido', 400, 'MISSING_REFRESH_TOKEN');
+        throw new ValidationError('Refresh token não fornecido');
       }
 
       // Validate and generate new tokens
       const tokens = await this.refreshTokenService.refreshTokens(refreshToken);
 
       if (!tokens) {
-        throw new AppError('Refresh token inválido ou expirado', 401, 'INVALID_REFRESH_TOKEN');
+        throw new UnauthorizedError('Refresh token inválido ou expirado');
       }
 
       return reply.status(200).send({
@@ -80,7 +80,7 @@ class AuthController {
       if (error instanceof AppError) {
         throw error;
       }
-      throw new AppError('Erro ao renovar token', 500);
+      throw new AppError('Erro ao renovar token', ErrorCode.INTERNAL_ERROR, 500);
     }
   }
 
@@ -97,13 +97,13 @@ class AuthController {
       const { refreshToken } = request.body;
 
       if (!refreshToken) {
-        throw new AppError('Refresh token não fornecido', 400, 'MISSING_REFRESH_TOKEN');
+        throw new ValidationError('Refresh token não fornecido');
       }
 
       const revoked = await this.refreshTokenService.revokeRefreshToken(refreshToken);
 
       if (!revoked) {
-        throw new AppError('Erro ao revogar token', 500);
+        throw new AppError('Erro ao revogar token', ErrorCode.INTERNAL_ERROR, 500);
       }
 
       return reply.status(200).send({
@@ -114,7 +114,7 @@ class AuthController {
       if (error instanceof AppError) {
         throw error;
       }
-      throw new AppError('Erro ao realizar logout', 500);
+      throw new AppError('Erro ao realizar logout', ErrorCode.INTERNAL_ERROR, 500);
     }
   }
 
@@ -131,7 +131,7 @@ class AuthController {
       const { userId } = request.body;
 
       if (!userId) {
-        throw new AppError('User ID não fornecido', 400, 'MISSING_USER_ID');
+        throw new ValidationError('User ID não fornecido');
       }
 
       const count = await this.refreshTokenService.revokeAllUserTokens(userId);
@@ -147,7 +147,7 @@ class AuthController {
       if (error instanceof AppError) {
         throw error;
       }
-      throw new AppError('Erro ao realizar logout em todos os dispositivos', 500);
+      throw new AppError('Erro ao realizar logout em todos os dispositivos', ErrorCode.INTERNAL_ERROR, 500);
     }
   }
 
