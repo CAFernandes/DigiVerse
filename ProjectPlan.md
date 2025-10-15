@@ -209,7 +209,7 @@ model Digievolution {
 5. [x] Documentar com Swagger/OpenAPI 3.0
 
 ### Fase 2 - Backend Avançado (Sprint 3-4) - EM ANDAMENTO 🔄
-1. [ ] Sistema de cache com Redis
+1. [x] Sistema de cache com Redis
 2. [x] Rate limiting por endpoint
 3. [ ] Refresh token JWT
 4. [ ] Endpoints avançados (types, levels, attributes)

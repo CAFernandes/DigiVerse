@@ -10,7 +10,10 @@ import * as dotenv from "dotenv";
 import Digimon from './Routes/Digimon';
 import Level from './Routes/Level';
 import Index from './Routes/Index';
+import Auth from './Routes/Auth';
 import validationPlugin from './plugins/validation';
+import cachePlugin from './plugins/cache';
+import refreshTokenPlugin from './plugins/refreshToken';
 import { handleError } from './errors/errorHandler';
 
 dotenv.config();
@@ -45,6 +48,8 @@ app.register(fastifyJwt, {
   secret: process.env.JWT_SECRET || 'your-secret-key'
 });
 app.register(validationPlugin);
+app.register(cachePlugin);
+app.register(refreshTokenPlugin);
 
 // Swagger configuration
 app.register(fastifySwagger, {
@@ -104,6 +109,7 @@ app.register(import('@fastify/static'), {
 });
 
 // Register routes
+app.register(Auth);
 app.register(Digimon);
 app.register(Level);
 app.register(Index);

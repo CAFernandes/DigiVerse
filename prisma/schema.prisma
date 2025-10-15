@@ -93,3 +93,18 @@ model Signature {
 
   @@map("signature")
 }
+
+// RefreshToken model - For JWT refresh token management
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  revokedAt DateTime? @map("revoked_at")
+
+  @@index([userId], name: "Refresh tokens by user")
+  @@index([token], name: "Refresh token lookup")
+  @@index([expiresAt], name: "Expired tokens cleanup")
+  @@map("refresh_tokens")
+}
