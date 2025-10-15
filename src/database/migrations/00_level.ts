@@ -1,7 +1,7 @@
-import Knex from 'knex';
+import { Knex } from 'knex';
 
 export async function up(knex: Knex) {
-  return await knex.schema.createTable('level', table => {
+  return await knex.schema.createTable('level', (table) => {
     table.increments('id').primary();
     table.string('title').notNullable().unique();
   });

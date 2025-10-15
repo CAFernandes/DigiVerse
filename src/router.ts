@@ -20,7 +20,7 @@ routes.put('/digimon/:id', verifyToken, digimon.update);
 routes.get('/digimon/search/:name', verifyToken, digimon.find);
 routes.get('/level', verifyToken, level.index);
 routes.post('/level', verifyToken, level.insert);
-routes.put('/level', verifyToken, level.upadte);
+routes.put('/level', verifyToken, level.update);
 routes.get('/level/:leveling', verifyToken, level.show);
 
 

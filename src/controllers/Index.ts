@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { FastifyRequest, FastifyReply } from 'fastify';
 import os from 'os';
 import dns from 'dns';
 
@@ -8,7 +8,7 @@ dns.lookup(os.hostname(), { family: 0 }, (err, add, fam) => {
 });
 
 class Index {
-  async index(req: Request, res: Response) {
+  async index(req: FastifyRequest, res: FastifyReply) {
     const response = {
       "info": {
         "_postman_id": "804969cd-bdba-4848-95f4-57e36c26df22",
@@ -622,7 +622,7 @@ class Index {
       ],
       "protocolProfileBehavior": {}
     }
-    return res.json({
+    return res.send({
       status: true,
       response
     });

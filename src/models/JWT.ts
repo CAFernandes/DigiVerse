@@ -1,13 +1,13 @@
-import { Request, Response } from 'express'
-import jwt from 'jsonwebtoken'
+import { FastifyRequest, FastifyReply } from 'fastify';
+import jwt from 'jsonwebtoken';
 
 class JWTs {
-  async index(req: Request, res: Response) {
+  async index(req: FastifyRequest, res: FastifyReply) {
     const user = Math.random().toString();
-    const playload = { user: user, iat: Math.floor(Date.now() / 1000) };
-    const token = jwt.sign(playload, user, { algorithm: 'HS256', expiresIn: '1h' });
-    return res.json({ token })
+    const payload = { user: user, iat: Math.floor(Date.now() / 1000) };
+    const token = jwt.sign(payload, user, { algorithm: 'HS256', expiresIn: '1h' });
+    return res.send({ token });
   }
 }
 
-export default JWTs
+export default JWTs;

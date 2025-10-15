@@ -2,52 +2,160 @@
 # API REST Digimon(s)
 Projeto prático de desenvolvimento de API - REST usando JWT para validar as requisições para a API.
 
-## Instalando
-Execute o código abaixo dentro do diretório que deseja executar o código:
-`git clone https://github.com/CaioAFernandes/API-REST-Digimon.git`
+## 🚀 Instalação e Configuração
 
-Após finalizar o clone da API, execute:
-`yarn install or npm install`
+### Pré-requisitos
+- Node.js 18+
+- Docker e Docker Compose
+- pnpm (recomendado) ou npm
 
-### Configurando arquivo .env
-- Windows
-	`fsutil file createnew {raiz do projeto}.env 1000`
-- Linux
-	`touch .env`
-#### Edite o arquivo .env no editor de texto
-- Adicione as Linhas
-	`URL='{endereço ip ou http://localhost}'`
-	`PORT='{porta de execução da aplicação}'`
+### 1. Clone o repositório
+```bash
+git clone https://github.com/CaioAFernandes/API-REST-Digimon.git
+cd API-REST-Digimon
+```
 
-### Configurando a conexão com o Banco
- ##### Arquivos:
-  - Connection.ts
-  - knexfile.ts
+### 2. Instale as dependências
+```bash
+pnpm install
+```
 
-#### MYSQL
-    const Connection = knex({
-	    client: 'mysql',
-	    connection: {
-		    host: process.env.BD_HOST,
-		    user: process.env.BD_USER,
-		    password: process.env.BD_PASSWORD,
-		    database: process.env.BD_DATABASE
-	    }
-    })
-#### SQLITE3
-    import path from  'path';
-    const Connection = knex({
-	    client: 'sqlite3',
-	    connection: {
-	    filename: path.resolve(__dirname, 'database.sqlite')
-	    },
-	    useNullAsDefault:  true
-    })
+### 3. Configure o ambiente
+```bash
+cp .env.example .env
+```
 
-##### Criando tabelas
-`yarn knex:migrate or npm run knex:migrate`
+Edite o arquivo `.env` com suas configurações:
+```env
+# Database Configuration
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=password
+DB_NAME=digimon_db
 
-##### Preenchendo as tabelas
+# Server Configuration
+PORT=3000
+URL_APP=http://localhost
+
+# JWT Configuration
+JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+```
+
+### 4. Configure o banco de dados com Docker
+```bash
+# Inicie o PostgreSQL
+docker-compose up -d postgres
+
+# Aguarde o banco ficar pronto (cerca de 10-15 segundos)
+```
+
+### 5. Execute as migrações
+```bash
+pnpm run knex:migrate
+```
+
+### 6. Execute os seeds (dados iniciais)
+```bash
+pnpm run knex:seed
+```
+
+### 7. Inicie o servidor
+```bash
+# Desenvolvimento
+pnpm run dev
+
+# Produção
+pnpm run build
+pnpm start
+```
+
+## 🗄️ Configuração do Banco de Dados
+
+### PostgreSQL (Recomendado)
+O projeto agora usa PostgreSQL com Docker para facilitar o desenvolvimento.
+
+#### Usando Docker Compose:
+```bash
+docker-compose up -d postgres
+```
+
+#### Conexão direta (se preferir):
+```typescript
+const Connection = knex({
+  client: 'pg',
+  connection: {
+    host: process.env.DB_HOST,
+    port: parseInt(process.env.DB_PORT),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME
+  }
+})
+```
+
+### SQLite3 (Alternativo para desenvolvimento rápido)
+```typescript
+const Connection = knex({
+  client: 'sqlite3',
+  connection: {
+    filename: './database.sqlite'
+  },
+  useNullAsDefault: true
+})
+```
+
+## 📊 Comandos Disponíveis
+
+```bash
+# Desenvolvimento
+pnpm run dev          # Inicia servidor com hot reload
+pnpm run serve        # Inicia servidor em modo produção
+
+# Banco de dados
+pnpm run knex:migrate # Executa migrações
+pnpm run knex:seed    # Popula banco com dados iniciais
+pnpm run knex:rollback # Reverte última migração
+
+# Qualidade de código
+pnpm run lint         # Executa ESLint
+pnpm run lint:fix     # Corrige problemas de linting
+pnpm run format       # Formata código com Prettier
+
+# Testes
+pnpm run test         # Executa testes
+pnpm run test:watch   # Executa testes em modo watch
+pnpm run test:coverage # Executa testes com cobertura
+```
+
+## 🏗️ Arquitetura
+
+- **Framework**: Fastify (Node.js moderno e performático)
+- **ORM**: Knex.js (query builder)
+- **Banco**: PostgreSQL
+- **Autenticação**: JWT
+- **Container**: Docker
+- **Gerenciador de pacotes**: pnpm
+
+## 🔧 Desenvolvimento
+
+### Estrutura do Projeto
+```
+src/
+├── controllers/     # Lógica de negócio
+├── database/        # Configurações e migrações
+├── models/         # Modelos de dados
+├── routes/         # Definição de rotas
+├── services/       # Serviços utilitários
+└── server.ts       # Ponto de entrada da aplicação
+```
+
+### Próximos Passos na Modernização
+- [ ] Migração completa para Fastify
+- [ ] Implementação do Prisma ORM
+- [ ] Testes automatizados (TDD)
+- [ ] Documentação com Swagger
+- [ ] CI/CD com GitHub Actions
 `yarn knex:seed or npm run knex:seed`
 
 ## Rodando a Aplicação

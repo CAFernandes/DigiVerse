@@ -8,7 +8,7 @@ class Level {
     const levels = await knex('level').select('*').orderBy('id');
     return levels;
   }
-  async show(id: Number) {
+  async show(id: number) {
     const max_level = await knex('level').select('id').limit(1).orderBy('id', 'desc')
     if (id > max_level[0].id || id < 1) {
       return { status: false, message: `Not found this level: ${id}` }
@@ -26,7 +26,7 @@ class Level {
       digimons
     };
   }
-  async insert(title: String) {
+  async insert(title: string) {
     const trx = await knex.transaction();
     try {
       const id = await trx('level').insert({ title });
@@ -35,10 +35,10 @@ class Level {
     } catch (e) {
       await trx.rollback();
       console.log(e)
-      return { status: false, message: e.sqlMessage }
+      return { status: false, message: (e as any).sqlMessage }
     }
   }
-  async update(title: String, id: Number) {
+  async update(title: string, id: number) {
     const trx = await knex.transaction();
     try {
       await trx('level').where('id', '=', id).update('title', title)
@@ -47,16 +47,16 @@ class Level {
     } catch (e) {
       await trx.rollback();
       console.log(e)
-      return { status: false, message: e.sqlMessage }
+      return { status: false, message: (e as any).sqlMessage }
     }
   }
-  async delete(id: Number) {
+  async delete(id: number) {
     try {
       const deleted = await knex('level').where('id', '=', id).del()
       return { status: true, message: `Level at id: ${id}, success deleted`, deleted }
     } catch (error) {
       console.log(error)
-      return { status: false, message: error.sqlMessage, error }
+      return { status: false, message: (error as any).sqlMessage, error }
     }
   }
 }

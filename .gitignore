@@ -5,3 +5,6 @@ images/*.jpg
 .env
 yarn.lock
 package-lock.json
+
+CLAUDE.md
+ProjectPlan.md

@@ -1,8 +1,8 @@
-import Knex from 'knex'
+import { Knex } from 'knex';
 
-export async function seed(knex: Knex) {
+export async function seed(knex: Knex): Promise<void> {
   await knex('level').insert([
-    { title: 'Fresh' },
+    { title: 'Baby' },
     { title: 'In-Training' },
     { title: 'Rookie' },
     { title: 'Champion' },

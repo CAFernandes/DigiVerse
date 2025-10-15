@@ -1,16 +1,17 @@
-import { Router } from 'express';
+import { FastifyPluginAsync } from 'fastify';
 import Digimon from '../../controllers/Digimons';
 import verifyToken from '../../services/validToken';
 
-const digimon = new Digimon;
-const routes = Router();
+const digimon = new Digimon();
 
-routes.get('/digimon', verifyToken, digimon.index);
-routes.put('/digimon/', verifyToken, digimon.update);
-routes.post('/digimon', verifyToken, digimon.insert);
-routes.delete('/digimon', verifyToken, digimon.delete);
+const digimonRoutes: FastifyPluginAsync = async (fastify) => {
+  fastify.get('/digimon', { preHandler: verifyToken }, digimon.index.bind(digimon));
+  fastify.put('/digimon/', { preHandler: verifyToken }, digimon.update.bind(digimon));
+  fastify.post('/digimon', { preHandler: verifyToken }, digimon.insert.bind(digimon));
+  fastify.delete('/digimon', { preHandler: verifyToken }, digimon.delete.bind(digimon));
 
-routes.get('/digimon/:id', verifyToken, digimon.show);
-routes.get('/digimon/search/:name', verifyToken, digimon.find);
+  fastify.get('/digimon/:id', { preHandler: verifyToken }, digimon.show.bind(digimon));
+  fastify.get('/digimon/search/:name', { preHandler: verifyToken }, digimon.find.bind(digimon));
+};
 
-export default routes;
+export default digimonRoutes;

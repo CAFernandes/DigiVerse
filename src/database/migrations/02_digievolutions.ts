@@ -1,17 +1,19 @@
-import Knex from 'knex';
+import { Knex } from 'knex';
 
 export async function up(knex: Knex) {
-  return await knex.schema.createTable('digievolutions', table => {
+  return await knex.schema.createTable('digievolutions', (table) => {
     table.increments('id').primary();
     table.integer('digimon')
       .notNullable()
-      .references('digimon')
-      .onDelete('CASCADE') // if referenced Digimon is deleted, delete this Comment
+      .references('id')
+      .inTable('digimon')
+      .onDelete('CASCADE');
     table.integer('after')
       .nullable()
-      .references('digimon')
-      .onDelete('CASCADE') // if referenced Digimon is deleted, delete this Comment
-    table.unique(['digimon', 'after'])
+      .references('id')
+      .inTable('digimon')
+      .onDelete('CASCADE');
+    table.unique(['digimon', 'after']);
   });
 }
 

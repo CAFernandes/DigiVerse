@@ -1,6 +1,6 @@
-import Knex from 'knex'
+import { Knex } from 'knex'
 
-export async function seed(knex: Knex) {
+export async function seed(knex: Knex): Promise<void> {
   const digi = [
     { digimon: 39, after: 1 },
     { digimon: 39, after: 150 },

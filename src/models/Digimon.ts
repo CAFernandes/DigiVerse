@@ -102,7 +102,7 @@ class Digimon {
       return { status: true, message: `Digimon at id: ${id}, success deleted`, deleted }
     } catch (error) {
       console.log(error)
-      return { status: false, message: error.sqlMessage }
+      return { status: false, message: (error as any)?.sqlMessage || 'Database error' }
     }
   }
 }
