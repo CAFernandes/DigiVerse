@@ -1,0 +1,290 @@
+import prisma from '../database/prisma';
+
+interface DigimonInterface {
+  "name": string,
+  "level": number,
+  "digievolutions": { after: number }[]
+  "degievolutions": { before: number }[]
+}
+
+class DigimonPrisma {
+  async getAllDigimon() {
+    const digimons = await prisma.digimon.findMany({
+      select: {
+        id: true,
+        name: true,
+        level: {
+          select: {
+            title: true
+          }
+        }
+      },
+      orderBy: {
+        id: 'asc'
+      }
+    });
+
+    return digimons.map(digimon => ({
+      id: digimon.id,
+      name: digimon.name,
+      title: digimon.level.title,
+      image: `${process.env.URL_APP}:${process.env.PORT}/images/${digimon.name}.jpg`
+    }));
+  }
+
+  async getDigimonByID(id: number) {
+    try {
+      const digimon = await prisma.digimon.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          name: true,
+          level: {
+            select: {
+              title: true
+            }
+          }
+        }
+      });
+
+      if (!digimon) {
+        return { status: false, message: 'Digimon not found in database' };
+      }
+
+      return {
+        status: true,
+        digimon: {
+          id: digimon.id,
+          name: digimon.name,
+          title: digimon.level.title,
+          image: `${process.env.URL_APP}/images/${digimon.name}.jpg`
+        }
+      };
+    } catch (error) {
+      return { status: false, message: 'Digimon not found in database' };
+    }
+  }
+
+  async getDigimonsByName(name: string) {
+    const digimons = await prisma.digimon.findMany({
+      where: {
+        name: {
+          contains: name,
+          mode: 'insensitive'
+        }
+      },
+      select: {
+        id: true,
+        name: true,
+        level: {
+          select: {
+            title: true
+          }
+        }
+      },
+      orderBy: {
+        id: 'asc'
+      }
+    });
+
+    return digimons.map(digimon => ({
+      id: digimon.id,
+      name: digimon.name,
+      title: digimon.level.title,
+      image: `${process.env.URL_APP}/images/${digimon.name}.jpg`
+    }));
+  }
+
+  async getDigimonsByLevel(levelId: number) {
+    const digimons = await prisma.digimon.findMany({
+      where: {
+        levelId: levelId
+      },
+      select: {
+        id: true,
+        name: true,
+        level: {
+          select: {
+            title: true
+          }
+        }
+      },
+      orderBy: {
+        id: 'asc'
+      }
+    });
+
+    return digimons.map(digimon => ({
+      id: digimon.id,
+      name: digimon.name,
+      title: digimon.level.title,
+      image: `${process.env.URL_APP}/images/${digimon.name}.jpg`
+    }));
+  }
+
+  async getDigievolutions(id: number) {
+    const evolutions = await prisma.digievolution.findMany({
+      where: {
+        digimonId: id
+      },
+      select: {
+        after: {
+          select: {
+            id: true,
+            name: true,
+            level: {
+              select: {
+                title: true
+              }
+            }
+          }
+        }
+      }
+    });
+
+    return evolutions
+      .filter(evo => evo.after !== null)
+      .map(evo => ({
+        id: evo.after!.id,
+        name: evo.after!.name,
+        level: evo.after!.level.title
+      }));
+  }
+
+  async getDegeevolutions(id: number) {
+    const devolutions = await prisma.digievolution.findMany({
+      where: {
+        afterId: id
+      },
+      select: {
+        digimon: {
+          select: {
+            id: true,
+            name: true,
+            level: {
+              select: {
+                title: true
+              }
+            }
+          }
+        }
+      }
+    });
+
+    return devolutions.map(devo => ({
+      id: devo.digimon.id,
+      name: devo.digimon.name,
+      level: devo.digimon.level.title
+    }));
+  }
+
+  async insert(digimon: DigimonInterface) {
+    const { name, level, digievolutions, degievolutions } = digimon;
+
+    try {
+      const result = await prisma.$transaction(async (tx) => {
+        // Create digimon
+        const newDigimon = await tx.digimon.create({
+          data: {
+            name,
+            levelId: level
+          }
+        });
+
+        // Create digievolutions
+        if (digievolutions && digievolutions.length > 0) {
+          await tx.digievolution.createMany({
+            data: digievolutions.map(evo => ({
+              digimonId: newDigimon.id,
+              afterId: evo.after
+            }))
+          });
+        }
+
+        // Create degievolutions (reverse relationships)
+        if (degievolutions && degievolutions.length > 0) {
+          await tx.digievolution.createMany({
+            data: degievolutions.map(devo => ({
+              digimonId: devo.before,
+              afterId: newDigimon.id
+            }))
+          });
+        }
+
+        return newDigimon;
+      });
+
+      return { status: true, digimon: result.id };
+    } catch (error) {
+      return { status: false, error };
+    }
+  }
+
+  async update(digimon: DigimonInterface, id: number) {
+    const { name, level, digievolutions, degievolutions } = digimon;
+
+    try {
+      await prisma.$transaction(async (tx) => {
+        // Update digimon
+        await tx.digimon.update({
+          where: { id },
+          data: {
+            name,
+            levelId: level
+          }
+        });
+
+        // Note: This simple implementation adds new evolutions without removing old ones
+        // For a complete update, you might want to delete existing evolutions first
+
+        // Add new digievolutions
+        if (digievolutions && digievolutions.length > 0) {
+          await tx.digievolution.createMany({
+            data: digievolutions.map(evo => ({
+              digimonId: id,
+              afterId: evo.after
+            })),
+            skipDuplicates: true
+          });
+        }
+
+        // Add new degievolutions
+        if (degievolutions && degievolutions.length > 0) {
+          await tx.digievolution.createMany({
+            data: degievolutions.map(devo => ({
+              digimonId: devo.before,
+              afterId: id
+            })),
+            skipDuplicates: true
+          });
+        }
+      });
+
+      return { status: true, digimon: id };
+    } catch (error) {
+      return { status: false, error };
+    }
+  }
+
+  async delete(id: number) {
+    try {
+      await prisma.digimon.delete({
+        where: { id }
+      });
+
+      return {
+        status: true,
+        message: `Digimon at id: ${id}, success deleted`,
+        deleted: 1
+      };
+    } catch (error: any) {
+      console.log(error);
+      return {
+        status: false,
+        message: error?.message || 'Database error'
+      };
+    }
+  }
+}
+
+export default DigimonPrisma;
