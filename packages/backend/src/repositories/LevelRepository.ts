@@ -8,8 +8,8 @@ class LevelRepository {
   async findAll() {
     return await prisma.level.findMany({
       orderBy: {
-        id: 'asc',
-      },
+        id: 'asc'
+      }
     });
   }
 
@@ -20,29 +20,29 @@ class LevelRepository {
         digimons: {
           include: {
             type: true,
-            attribute: true,
-          },
-        },
-      },
+            attribute: true
+          }
+        }
+      }
     });
   }
 
   async create(data: LevelCreateInput) {
     return await prisma.level.create({
-      data,
+      data
     });
   }
 
   async update(id: number, data: Partial<LevelCreateInput>) {
     return await prisma.level.update({
       where: { id },
-      data,
+      data
     });
   }
 
   async delete(id: number) {
     return await prisma.level.delete({
-      where: { id },
+      where: { id }
     });
   }
 

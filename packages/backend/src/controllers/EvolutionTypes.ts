@@ -27,7 +27,7 @@ class EvolutionTypesController {
       status: true,
       message: 'Evolution types encontrados',
       total: evolutionTypes.length,
-      evolutionTypes: evolutionTypes.map(et => ({
+      evolutionTypes: evolutionTypes.map((et) => ({
         id: et.id,
         name: et.name,
         description: et.description,

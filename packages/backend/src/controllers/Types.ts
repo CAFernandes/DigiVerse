@@ -27,7 +27,7 @@ class TypesController {
       status: true,
       message: 'Types encontrados',
       total: types.length,
-      types: types.map(type => ({
+      types: types.map((type) => ({
         id: type.id,
         name: type.name,
         digimonCount: type._count.digimons
@@ -70,7 +70,7 @@ class TypesController {
       type: {
         id: type.id,
         name: type.name,
-        digimons: type.digimons.map(d => ({
+        digimons: type.digimons.map((d) => ({
           id: d.id,
           name: d.name,
           level: d.level.title

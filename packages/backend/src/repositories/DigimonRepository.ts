@@ -13,11 +13,11 @@ class DigimonRepository {
       include: {
         level: true,
         type: true,
-        attribute: true,
+        attribute: true
       },
       orderBy: {
-        id: 'asc',
-      },
+        id: 'asc'
+      }
     });
   }
 
@@ -32,23 +32,23 @@ class DigimonRepository {
           include: {
             after: {
               include: {
-                level: true,
-              },
+                level: true
+              }
             },
-            evolutionType: true,
-          },
+            evolutionType: true
+          }
         },
         evolvesFrom: {
           include: {
             digimon: {
               include: {
-                level: true,
-              },
+                level: true
+              }
             },
-            evolutionType: true,
-          },
-        },
-      },
+            evolutionType: true
+          }
+        }
+      }
     });
   }
 
@@ -57,33 +57,33 @@ class DigimonRepository {
       where: {
         name: {
           contains: name,
-          mode: 'insensitive',
-        },
+          mode: 'insensitive'
+        }
       },
       include: {
         level: true,
         type: true,
-        attribute: true,
+        attribute: true
       },
       orderBy: {
-        id: 'asc',
-      },
+        id: 'asc'
+      }
     });
   }
 
   async findByLevel(levelId: number) {
     return await prisma.digimon.findMany({
       where: {
-        levelId: levelId,
+        levelId: levelId
       },
       include: {
         level: true,
         type: true,
-        attribute: true,
+        attribute: true
       },
       orderBy: {
-        id: 'asc',
-      },
+        id: 'asc'
+      }
     });
   }
 
@@ -93,8 +93,8 @@ class DigimonRepository {
       include: {
         level: true,
         type: true,
-        attribute: true,
-      },
+        attribute: true
+      }
     });
   }
 
@@ -105,46 +105,46 @@ class DigimonRepository {
       include: {
         level: true,
         type: true,
-        attribute: true,
-      },
+        attribute: true
+      }
     });
   }
 
   async delete(id: number) {
     return await prisma.digimon.delete({
-      where: { id },
+      where: { id }
     });
   }
 
   async getEvolutions(id: number) {
     return await prisma.digievolution.findMany({
       where: {
-        digimonId: id,
+        digimonId: id
       },
       include: {
         after: {
           include: {
-            level: true,
-          },
+            level: true
+          }
         },
-        evolutionType: true,
-      },
+        evolutionType: true
+      }
     });
   }
 
   async getPreEvolutions(id: number) {
     return await prisma.digievolution.findMany({
       where: {
-        afterId: id,
+        afterId: id
       },
       include: {
         digimon: {
           include: {
-            level: true,
-          },
+            level: true
+          }
         },
-        evolutionType: true,
-      },
+        evolutionType: true
+      }
     });
   }
 }

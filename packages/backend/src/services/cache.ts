@@ -47,7 +47,6 @@ class CacheService {
 
       // Tenta conectar
       await this.redis.connect();
-
     } catch (error) {
       console.error('❌ Falha ao inicializar Redis:', error);
     }
@@ -149,7 +148,7 @@ class CacheService {
 
   // Método para gerar chaves de cache consistentes
   generateKey(prefix: string, ...params: any[]): string {
-    const paramString = params.map(p => String(p)).join(':');
+    const paramString = params.map((p) => String(p)).join(':');
     return `${prefix}:${paramString}`;
   }
 }

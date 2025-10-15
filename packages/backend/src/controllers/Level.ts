@@ -23,7 +23,7 @@ class Levels {
       status: true,
       message: 'Levels encontrados',
       total: levels.length,
-      levels: levels.map(level => ({
+      levels: levels.map((level) => ({
         id: level.id,
         title: level.title,
         digimonCount: level._count.digimons

@@ -10,7 +10,7 @@ export default async function verifyToken(req: FastifyRequest, res: FastifyReply
     if (typeof decode === 'object' && decode !== null) {
       const now = Math.floor(Date.now() / 1000);
       const iat = decode.iat || 0;
-      const exp = Math.floor(iat) + (1440 * 120);
+      const exp = Math.floor(iat) + 1440 * 120;
       if (now > exp) {
         return res.status(401).send({ status: false, message: 'Token expired' });
       }

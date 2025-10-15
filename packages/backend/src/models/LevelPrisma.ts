@@ -71,7 +71,7 @@ class LevelPrisma {
         }
       });
 
-      return digimons.map(digimon => ({
+      return digimons.map((digimon) => ({
         id: digimon.id,
         name: digimon.name,
         level: digimon.level.title,

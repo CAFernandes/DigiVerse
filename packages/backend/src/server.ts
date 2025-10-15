@@ -6,7 +6,7 @@ import fastifyJwt from '@fastify/jwt';
 import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUi from '@fastify/swagger-ui';
 import fastifyRateLimit from '@fastify/rate-limit';
-import * as dotenv from "dotenv";
+import * as dotenv from 'dotenv';
 import Digimon from './Routes/Digimon';
 import Level from './Routes/Level';
 import Index from './Routes/Index';
@@ -68,9 +68,13 @@ app.register(fastifyRateLimit, {
   timeWindow: 60000, // 1 minute in milliseconds
   skipOnError: true,
   keyGenerator: (req) => {
-    return req.ip || (Array.isArray(req.headers['x-forwarded-for'])
-      ? req.headers['x-forwarded-for'][0]
-      : req.headers['x-forwarded-for']) || 'anonymous';
+    return (
+      req.ip ||
+      (Array.isArray(req.headers['x-forwarded-for'])
+        ? req.headers['x-forwarded-for'][0]
+        : req.headers['x-forwarded-for']) ||
+      'anonymous'
+    );
   },
   errorResponseBuilder: (req, context) => {
     const retryAfter = Math.ceil(parseFloat(context.after));
@@ -144,7 +148,7 @@ app.setErrorHandler((error, request, reply) => {
 // Static files
 app.register(import('@fastify/static'), {
   root: path.resolve(__dirname, '..', '..', 'images'),
-  prefix: '/images/',
+  prefix: '/images/'
 });
 
 // Register routes

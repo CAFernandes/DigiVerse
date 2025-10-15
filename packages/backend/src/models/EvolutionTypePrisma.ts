@@ -5,7 +5,9 @@ class EvolutionTypePrisma {
   /**
    * Get all evolution types with count of digievolutions
    */
-  async getAllEvolutionTypes(): Promise<Array<EvolutionType & { _count: { digievolutions: number } }>> {
+  async getAllEvolutionTypes(): Promise<
+    Array<EvolutionType & { _count: { digievolutions: number } }>
+  > {
     return await prisma.evolutionType.findMany({
       include: {
         _count: {

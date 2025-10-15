@@ -19,16 +19,19 @@ const refreshTokenPlugin: FastifyPluginAsync = async (fastify) => {
   fastify.decorate('refreshTokenService', refreshTokenService);
 
   // Cleanup expired tokens every hour
-  const cleanupInterval = setInterval(async () => {
-    try {
-      const deletedCount = await refreshTokenService.cleanupExpiredTokens();
-      if (deletedCount > 0) {
-        fastify.log.info(`🧹 Cleaned up ${deletedCount} expired refresh tokens`);
+  const cleanupInterval = setInterval(
+    async () => {
+      try {
+        const deletedCount = await refreshTokenService.cleanupExpiredTokens();
+        if (deletedCount > 0) {
+          fastify.log.info(`🧹 Cleaned up ${deletedCount} expired refresh tokens`);
+        }
+      } catch (error) {
+        fastify.log.error('Error during token cleanup');
       }
-    } catch (error) {
-      fastify.log.error('Error during token cleanup');
-    }
-  }, 60 * 60 * 1000); // Every hour
+    },
+    60 * 60 * 1000
+  ); // Every hour
 
   // Cleanup interval on close
   fastify.addHook('onClose', () => {

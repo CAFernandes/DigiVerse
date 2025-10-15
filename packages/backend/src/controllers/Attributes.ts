@@ -27,7 +27,7 @@ class AttributesController {
       status: true,
       message: 'Attributes encontrados',
       total: attributes.length,
-      attributes: attributes.map(attr => ({
+      attributes: attributes.map((attr) => ({
         id: attr.id,
         name: attr.name,
         digimonCount: attr._count.digimons
@@ -70,7 +70,7 @@ class AttributesController {
       attribute: {
         id: attribute.id,
         name: attribute.name,
-        digimons: attribute.digimons.map(d => ({
+        digimons: attribute.digimons.map((d) => ({
           id: d.id,
           name: d.name,
           level: d.level.title

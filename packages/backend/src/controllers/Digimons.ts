@@ -3,10 +3,10 @@ import DigimonPrisma from '../models/DigimonPrisma';
 import { NotFoundError, InvalidInputError } from '../errors/AppError';
 
 interface DigimonInterface {
-  "name": string,
-  "level": number,
-  "digievolutions": { after: number }[]
-  "degievolutions": { before: number }[]
+  name: string;
+  level: number;
+  digievolutions: { after: number }[];
+  degievolutions: { before: number }[];
 }
 
 const digi = new DigimonPrisma();
@@ -159,11 +159,7 @@ class Digimons {
     };
 
     // Generate cache key based on filters
-    const cacheKey = req.cache.generateKey(
-      'digimon',
-      'filter',
-      JSON.stringify(filters)
-    );
+    const cacheKey = req.cache.generateKey('digimon', 'filter', JSON.stringify(filters));
 
     // Try cache first
     const cachedResult = await req.cache.get(cacheKey);

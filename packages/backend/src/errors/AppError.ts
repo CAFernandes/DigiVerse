@@ -134,7 +134,13 @@ export class InternalError extends AppError {
 
 export class ExternalServiceError extends AppError {
   constructor(service: string, details?: any) {
-    super(`Erro no serviço externo: ${service}`, ErrorCode.EXTERNAL_SERVICE_ERROR, 502, false, details);
+    super(
+      `Erro no serviço externo: ${service}`,
+      ErrorCode.EXTERNAL_SERVICE_ERROR,
+      502,
+      false,
+      details
+    );
   }
 }
 

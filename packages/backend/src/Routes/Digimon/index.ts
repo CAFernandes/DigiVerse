@@ -59,234 +59,176 @@ const validateNameParam = async (request: any, reply: any) => {
 
 const digimonRoutes: FastifyPluginAsync = async (fastify) => {
   // GET /digimon - Listar todos os Digimons
-  fastify.get('/digimon', {
-    preHandler: verifyToken,
-    schema: {
-      description: 'Listar todos os Digimons disponíveis',
-      tags: ['Digimons'],
-      summary: 'Listar Digimons',
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            status: { type: 'boolean', example: true },
-            message: { type: 'string', example: 'Digimon(s) encontrado(s)' },
-            founds: { type: 'number', example: 325 },
-            digimons: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  id: { type: 'number', example: 1 },
-                  name: { type: 'string', example: 'Agumon' },
-                  title: { type: 'string', example: 'Rookie' },
-                  image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' }
+  fastify.get(
+    '/digimon',
+    {
+      preHandler: verifyToken,
+      schema: {
+        description: 'Listar todos os Digimons disponíveis',
+        tags: ['Digimons'],
+        summary: 'Listar Digimons',
+        response: {
+          200: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: true },
+              message: { type: 'string', example: 'Digimon(s) encontrado(s)' },
+              founds: { type: 'number', example: 325 },
+              digimons: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'number', example: 1 },
+                    name: { type: 'string', example: 'Agumon' },
+                    title: { type: 'string', example: 'Rookie' },
+                    image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' }
+                  }
                 }
               }
             }
-          }
-        },
-        401: {
-          type: 'object',
-          properties: {
-            status: { type: 'boolean', example: false },
-            message: { type: 'string', example: 'Token não fornecido' },
-            code: { type: 'string', example: 'UNAUTHORIZED' }
+          },
+          401: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: false },
+              message: { type: 'string', example: 'Token não fornecido' },
+              code: { type: 'string', example: 'UNAUTHORIZED' }
+            }
           }
         }
       }
-    }
-  }, digimon.index.bind(digimon));
+    },
+    digimon.index.bind(digimon)
+  );
 
   // POST /digimon - Criar novo Digimon
-  fastify.post('/digimon', {
-    preHandler: [verifyToken, validateCreateDigimon],
-    schema: {
-      description: 'Criar um novo Digimon',
-      tags: ['Digimons'],
-      summary: 'Criar Digimon',
-      body: {
-        type: 'object',
-        properties: {
-          name: { type: 'string', description: 'Nome do Digimon' },
-          levelId: { type: 'number', description: 'ID do nível' },
-          typeId: { type: 'number', description: 'ID do tipo' },
-          attributeId: { type: 'number', description: 'ID do atributo' }
-        },
-        required: ['name', 'levelId', 'typeId', 'attributeId']
-      },
-      response: {
-        201: {
+  fastify.post(
+    '/digimon',
+    {
+      preHandler: [verifyToken, validateCreateDigimon],
+      schema: {
+        description: 'Criar um novo Digimon',
+        tags: ['Digimons'],
+        summary: 'Criar Digimon',
+        body: {
           type: 'object',
           properties: {
-            status: { type: 'boolean', example: true },
-            message: { type: 'string', example: 'Digimon criado com sucesso' },
-            digimon: {
-              type: 'object',
-              properties: {
-                id: { type: 'number', example: 326 },
-                name: { type: 'string', example: 'NovoDigimon' }
-              }
-            }
-          }
-        }
-      }
-    }
-  }, digimon.insert.bind(digimon));
-
-  // PUT /digimon - Atualizar Digimon
-  fastify.put('/digimon/', {
-    preHandler: [verifyToken, validateUpdateDigimon],
-    schema: {
-      description: 'Atualizar um Digimon existente',
-      tags: ['Digimons'],
-      summary: 'Atualizar Digimon',
-      body: {
-        type: 'object',
-        properties: {
-          id: { type: 'number', description: 'ID do Digimon' },
-          name: { type: 'string', description: 'Novo nome do Digimon' },
-          levelId: { type: 'number', description: 'ID do nível' },
-          typeId: { type: 'number', description: 'ID do tipo' },
-          attributeId: { type: 'number', description: 'ID do atributo' }
+            name: { type: 'string', description: 'Nome do Digimon' },
+            levelId: { type: 'number', description: 'ID do nível' },
+            typeId: { type: 'number', description: 'ID do tipo' },
+            attributeId: { type: 'number', description: 'ID do atributo' }
+          },
+          required: ['name', 'levelId', 'typeId', 'attributeId']
         },
-        required: ['id']
-      },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            status: { type: 'boolean', example: true },
-            message: { type: 'string', example: 'Digimon atualizado com sucesso' }
-          }
-        }
-      }
-    }
-  }, digimon.update.bind(digimon));
-
-  // DELETE /digimon - Deletar Digimon
-  fastify.delete('/digimon', {
-    preHandler: [verifyToken, validateDeleteDigimon],
-    schema: {
-      description: 'Deletar um Digimon',
-      tags: ['Digimons'],
-      summary: 'Deletar Digimon',
-      body: {
-        type: 'object',
-        properties: {
-          id: { type: 'number', description: 'ID do Digimon a ser deletado' }
-        },
-        required: ['id']
-      },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            status: { type: 'boolean', example: true },
-            message: { type: 'string', example: 'Digimon deletado com sucesso' }
-          }
-        }
-      }
-    }
-  }, digimon.delete.bind(digimon));
-
-  // GET /digimon/:id - Buscar Digimon por ID
-  fastify.get('/digimon/:id', {
-    preHandler: [verifyToken, validateIdParam],
-    schema: {
-      description: 'Buscar um Digimon específico por ID com suas evoluções',
-      tags: ['Digimons'],
-      summary: 'Buscar Digimon por ID',
-      params: {
-        type: 'object',
-        properties: {
-          id: { type: 'string', description: 'ID do Digimon' }
-        },
-        required: ['id']
-      },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            status: { type: 'boolean', example: true },
-            message: { type: 'string', example: 'Digimon encontrado' },
-            digimon: {
-              type: 'object',
-              properties: {
-                id: { type: 'number', example: 1 },
-                name: { type: 'string', example: 'Agumon' },
-                title: { type: 'string', example: 'Rookie' },
-                image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' },
-                digievoltuions: {
-                  type: 'array',
-                  items: {
-                    type: 'object',
-                    properties: {
-                      id: { type: 'number', example: 2 },
-                      name: { type: 'string', example: 'Greymon' },
-                      evolutionType: { type: 'string', example: 'Evolução' }
-                    }
-                  }
-                },
-                degeevolutions: {
-                  type: 'array',
-                  items: {
-                    type: 'object',
-                    properties: {
-                      id: { type: 'number', example: 1 },
-                      name: { type: 'string', example: 'Koromon' },
-                      evolutionType: { type: 'string', example: 'Devolução' }
-                    }
-                  }
+        response: {
+          201: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: true },
+              message: { type: 'string', example: 'Digimon criado com sucesso' },
+              digimon: {
+                type: 'object',
+                properties: {
+                  id: { type: 'number', example: 326 },
+                  name: { type: 'string', example: 'NovoDigimon' }
                 }
               }
             }
           }
-        },
-        400: {
+        }
+      }
+    },
+    digimon.insert.bind(digimon)
+  );
+
+  // PUT /digimon - Atualizar Digimon
+  fastify.put(
+    '/digimon/',
+    {
+      preHandler: [verifyToken, validateUpdateDigimon],
+      schema: {
+        description: 'Atualizar um Digimon existente',
+        tags: ['Digimons'],
+        summary: 'Atualizar Digimon',
+        body: {
           type: 'object',
           properties: {
-            status: { type: 'boolean', example: false },
-            message: { type: 'string', example: 'ID deve ser um número válido' },
-            code: { type: 'string', example: 'INVALID_INPUT' }
-          }
+            id: { type: 'number', description: 'ID do Digimon' },
+            name: { type: 'string', description: 'Novo nome do Digimon' },
+            levelId: { type: 'number', description: 'ID do nível' },
+            typeId: { type: 'number', description: 'ID do tipo' },
+            attributeId: { type: 'number', description: 'ID do atributo' }
+          },
+          required: ['id']
         },
-        404: {
-          type: 'object',
-          properties: {
-            status: { type: 'boolean', example: false },
-            message: { type: 'string', example: 'Digimon não encontrado' },
-            code: { type: 'string', example: 'NOT_FOUND' }
+        response: {
+          200: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: true },
+              message: { type: 'string', example: 'Digimon atualizado com sucesso' }
+            }
           }
         }
       }
-    }
-  }, digimon.show.bind(digimon));
+    },
+    digimon.update.bind(digimon)
+  );
 
-  // GET /digimon/search/:name - Buscar Digimon por nome
-  fastify.get('/digimon/search/:name', {
-    preHandler: [verifyToken, validateNameParam],
-    schema: {
-      description: 'Buscar Digimons por nome (busca parcial)',
-      tags: ['Digimons'],
-      summary: 'Buscar Digimon por nome',
-      params: {
-        type: 'object',
-        properties: {
-          name: { type: 'string', description: 'Nome do Digimon para busca' }
-        },
-        required: ['name']
-      },
-      response: {
-        200: {
+  // DELETE /digimon - Deletar Digimon
+  fastify.delete(
+    '/digimon',
+    {
+      preHandler: [verifyToken, validateDeleteDigimon],
+      schema: {
+        description: 'Deletar um Digimon',
+        tags: ['Digimons'],
+        summary: 'Deletar Digimon',
+        body: {
           type: 'object',
           properties: {
-            status: { type: 'boolean', example: true },
-            message: { type: 'string', example: 'Digimon(s) encontrado(s)' },
-            founds: { type: 'number', example: 1 },
-            digimons: {
-              type: 'array',
-              items: {
+            id: { type: 'number', description: 'ID do Digimon a ser deletado' }
+          },
+          required: ['id']
+        },
+        response: {
+          200: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: true },
+              message: { type: 'string', example: 'Digimon deletado com sucesso' }
+            }
+          }
+        }
+      }
+    },
+    digimon.delete.bind(digimon)
+  );
+
+  // GET /digimon/:id - Buscar Digimon por ID
+  fastify.get(
+    '/digimon/:id',
+    {
+      preHandler: [verifyToken, validateIdParam],
+      schema: {
+        description: 'Buscar um Digimon específico por ID com suas evoluções',
+        tags: ['Digimons'],
+        summary: 'Buscar Digimon por ID',
+        params: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', description: 'ID do Digimon' }
+          },
+          required: ['id']
+        },
+        response: {
+          200: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: true },
+              message: { type: 'string', example: 'Digimon encontrado' },
+              digimon: {
                 type: 'object',
                 properties: {
                   id: { type: 'number', example: 1 },
@@ -299,7 +241,8 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
                       type: 'object',
                       properties: {
                         id: { type: 'number', example: 2 },
-                        name: { type: 'string', example: 'Greymon' }
+                        name: { type: 'string', example: 'Greymon' },
+                        evolutionType: { type: 'string', example: 'Evolução' }
                       }
                     }
                   },
@@ -309,6 +252,225 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
                       type: 'object',
                       properties: {
                         id: { type: 'number', example: 1 },
+                        name: { type: 'string', example: 'Koromon' },
+                        evolutionType: { type: 'string', example: 'Devolução' }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          400: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: false },
+              message: { type: 'string', example: 'ID deve ser um número válido' },
+              code: { type: 'string', example: 'INVALID_INPUT' }
+            }
+          },
+          404: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: false },
+              message: { type: 'string', example: 'Digimon não encontrado' },
+              code: { type: 'string', example: 'NOT_FOUND' }
+            }
+          }
+        }
+      }
+    },
+    digimon.show.bind(digimon)
+  );
+
+  // GET /digimon/search/:name - Buscar Digimon por nome
+  fastify.get(
+    '/digimon/search/:name',
+    {
+      preHandler: [verifyToken, validateNameParam],
+      schema: {
+        description: 'Buscar Digimons por nome (busca parcial)',
+        tags: ['Digimons'],
+        summary: 'Buscar Digimon por nome',
+        params: {
+          type: 'object',
+          properties: {
+            name: { type: 'string', description: 'Nome do Digimon para busca' }
+          },
+          required: ['name']
+        },
+        response: {
+          200: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: true },
+              message: { type: 'string', example: 'Digimon(s) encontrado(s)' },
+              founds: { type: 'number', example: 1 },
+              digimons: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'number', example: 1 },
+                    name: { type: 'string', example: 'Agumon' },
+                    title: { type: 'string', example: 'Rookie' },
+                    image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' },
+                    digievoltuions: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        properties: {
+                          id: { type: 'number', example: 2 },
+                          name: { type: 'string', example: 'Greymon' }
+                        }
+                      }
+                    },
+                    degeevolutions: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        properties: {
+                          id: { type: 'number', example: 1 },
+                          name: { type: 'string', example: 'Koromon' }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          404: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: false },
+              message: {
+                type: 'string',
+                example: 'Nenhum Digimon encontrado com o nome especificado'
+              },
+              code: { type: 'string', example: 'NOT_FOUND' }
+            }
+          }
+        }
+      }
+    },
+    digimon.find.bind(digimon)
+  );
+
+  // GET /digimon/filter - Advanced filter with pagination
+  fastify.get(
+    '/digimon/filter',
+    {
+      preHandler: verifyToken,
+      schema: {
+        description: 'Busca avançada de Digimons com filtros múltiplos e paginação',
+        tags: ['Digimons'],
+        summary: 'Filtro avançado de Digimons',
+        querystring: {
+          type: 'object',
+          properties: {
+            name: { type: 'string', description: 'Nome do Digimon (busca parcial)' },
+            levelId: { type: 'number', description: 'ID do nível' },
+            typeId: { type: 'number', description: 'ID do tipo' },
+            attributeId: { type: 'number', description: 'ID do atributo' },
+            page: { type: 'number', description: 'Número da página', default: 1 },
+            limit: { type: 'number', description: 'Itens por página', default: 50 }
+          }
+        },
+        response: {
+          200: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: true },
+              message: { type: 'string', example: '45 Digimon(s) encontrado(s)' },
+              digimons: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'number', example: 1 },
+                    name: { type: 'string', example: 'Agumon' },
+                    level: { type: 'string', example: 'Rookie' },
+                    levelId: { type: 'number', example: 3 },
+                    type: { type: 'string', example: 'Vaccine' },
+                    typeId: { type: 'number', example: 1 },
+                    attribute: { type: 'string', example: 'Fire' },
+                    attributeId: { type: 'number', example: 2 },
+                    image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' }
+                  }
+                }
+              },
+              pagination: {
+                type: 'object',
+                properties: {
+                  total: { type: 'number', example: 45 },
+                  page: { type: 'number', example: 1 },
+                  limit: { type: 'number', example: 50 },
+                  totalPages: { type: 'number', example: 1 }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    digimon.filter.bind(digimon)
+  );
+
+  // GET /digimon/:id/evolution-tree - Get full evolution tree
+  fastify.get(
+    '/digimon/:id/evolution-tree',
+    {
+      preHandler: [verifyToken, validateIdParam],
+      schema: {
+        description:
+          'Obter árvore evolutiva completa de um Digimon (todas as evoluções e pré-evoluções recursivamente)',
+        tags: ['Digimons'],
+        summary: 'Árvore evolutiva completa',
+        params: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', description: 'ID do Digimon' }
+          },
+          required: ['id']
+        },
+        response: {
+          200: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: true },
+              message: { type: 'string', example: 'Árvore evolutiva encontrada' },
+              tree: {
+                type: 'object',
+                description: 'Estrutura recursiva da árvore evolutiva',
+                properties: {
+                  id: { type: 'number', example: 2 },
+                  name: { type: 'string', example: 'Agumon' },
+                  level: { type: 'string', example: 'Rookie' },
+                  levelId: { type: 'number', example: 3 },
+                  type: { type: 'string', example: 'Vaccine' },
+                  attribute: { type: 'string', example: 'Fire' },
+                  image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' },
+                  evolvesTo: {
+                    type: 'array',
+                    description: 'Evoluções possíveis',
+                    items: {
+                      type: 'object',
+                      properties: {
+                        evolutionType: { type: 'string', example: 'Normal' },
+                        id: { type: 'number', example: 3 },
+                        name: { type: 'string', example: 'Greymon' }
+                      }
+                    }
+                  },
+                  evolvesFrom: {
+                    type: 'array',
+                    description: 'Pré-evoluções',
+                    items: {
+                      type: 'object',
+                      properties: {
+                        evolutionType: { type: 'string', example: 'Normal' },
+                        id: { type: 'number', example: 1 },
                         name: { type: 'string', example: 'Koromon' }
                       }
                     }
@@ -316,154 +478,28 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
                 }
               }
             }
-          }
-        },
-        404: {
-          type: 'object',
-          properties: {
-            status: { type: 'boolean', example: false },
-            message: { type: 'string', example: 'Nenhum Digimon encontrado com o nome especificado' },
-            code: { type: 'string', example: 'NOT_FOUND' }
-          }
-        }
-      }
-    }
-  }, digimon.find.bind(digimon));
-
-  // GET /digimon/filter - Advanced filter with pagination
-  fastify.get('/digimon/filter', {
-    preHandler: verifyToken,
-    schema: {
-      description: 'Busca avançada de Digimons com filtros múltiplos e paginação',
-      tags: ['Digimons'],
-      summary: 'Filtro avançado de Digimons',
-      querystring: {
-        type: 'object',
-        properties: {
-          name: { type: 'string', description: 'Nome do Digimon (busca parcial)' },
-          levelId: { type: 'number', description: 'ID do nível' },
-          typeId: { type: 'number', description: 'ID do tipo' },
-          attributeId: { type: 'number', description: 'ID do atributo' },
-          page: { type: 'number', description: 'Número da página', default: 1 },
-          limit: { type: 'number', description: 'Itens por página', default: 50 }
-        }
-      },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            status: { type: 'boolean', example: true },
-            message: { type: 'string', example: '45 Digimon(s) encontrado(s)' },
-            digimons: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  id: { type: 'number', example: 1 },
-                  name: { type: 'string', example: 'Agumon' },
-                  level: { type: 'string', example: 'Rookie' },
-                  levelId: { type: 'number', example: 3 },
-                  type: { type: 'string', example: 'Vaccine' },
-                  typeId: { type: 'number', example: 1 },
-                  attribute: { type: 'string', example: 'Fire' },
-                  attributeId: { type: 'number', example: 2 },
-                  image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' }
-                }
-              }
-            },
-            pagination: {
-              type: 'object',
-              properties: {
-                total: { type: 'number', example: 45 },
-                page: { type: 'number', example: 1 },
-                limit: { type: 'number', example: 50 },
-                totalPages: { type: 'number', example: 1 }
-              }
+          },
+          400: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: false },
+              message: { type: 'string', example: 'ID deve ser um número válido' },
+              code: { type: 'string', example: 'INVALID_INPUT' }
+            }
+          },
+          404: {
+            type: 'object',
+            properties: {
+              status: { type: 'boolean', example: false },
+              message: { type: 'string', example: 'Digimon não encontrado' },
+              code: { type: 'string', example: 'NOT_FOUND' }
             }
           }
         }
       }
-    }
-  }, digimon.filter.bind(digimon));
-
-  // GET /digimon/:id/evolution-tree - Get full evolution tree
-  fastify.get('/digimon/:id/evolution-tree', {
-    preHandler: [verifyToken, validateIdParam],
-    schema: {
-      description: 'Obter árvore evolutiva completa de um Digimon (todas as evoluções e pré-evoluções recursivamente)',
-      tags: ['Digimons'],
-      summary: 'Árvore evolutiva completa',
-      params: {
-        type: 'object',
-        properties: {
-          id: { type: 'string', description: 'ID do Digimon' }
-        },
-        required: ['id']
-      },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            status: { type: 'boolean', example: true },
-            message: { type: 'string', example: 'Árvore evolutiva encontrada' },
-            tree: {
-              type: 'object',
-              description: 'Estrutura recursiva da árvore evolutiva',
-              properties: {
-                id: { type: 'number', example: 2 },
-                name: { type: 'string', example: 'Agumon' },
-                level: { type: 'string', example: 'Rookie' },
-                levelId: { type: 'number', example: 3 },
-                type: { type: 'string', example: 'Vaccine' },
-                attribute: { type: 'string', example: 'Fire' },
-                image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' },
-                evolvesTo: {
-                  type: 'array',
-                  description: 'Evoluções possíveis',
-                  items: {
-                    type: 'object',
-                    properties: {
-                      evolutionType: { type: 'string', example: 'Normal' },
-                      id: { type: 'number', example: 3 },
-                      name: { type: 'string', example: 'Greymon' }
-                    }
-                  }
-                },
-                evolvesFrom: {
-                  type: 'array',
-                  description: 'Pré-evoluções',
-                  items: {
-                    type: 'object',
-                    properties: {
-                      evolutionType: { type: 'string', example: 'Normal' },
-                      id: { type: 'number', example: 1 },
-                      name: { type: 'string', example: 'Koromon' }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        400: {
-          type: 'object',
-          properties: {
-            status: { type: 'boolean', example: false },
-            message: { type: 'string', example: 'ID deve ser um número válido' },
-            code: { type: 'string', example: 'INVALID_INPUT' }
-          }
-        },
-        404: {
-          type: 'object',
-          properties: {
-            status: { type: 'boolean', example: false },
-            message: { type: 'string', example: 'Digimon não encontrado' },
-            code: { type: 'string', example: 'NOT_FOUND' }
-          }
-        }
-      }
-    }
-  }, digimon.evolutionTree.bind(digimon));
+    },
+    digimon.evolutionTree.bind(digimon)
+  );
 };
 
 export default digimonRoutes;

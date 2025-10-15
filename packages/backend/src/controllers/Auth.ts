@@ -46,9 +46,12 @@ class AuthController {
   /**
    * Refresh access token using refresh token
    */
-  async refresh(request: FastifyRequest<{
-    Body: { refreshToken: string }
-  }>, reply: FastifyReply) {
+  async refresh(
+    request: FastifyRequest<{
+      Body: { refreshToken: string };
+    }>,
+    reply: FastifyReply
+  ) {
     try {
       const { refreshToken } = request.body;
 
@@ -84,9 +87,12 @@ class AuthController {
   /**
    * Logout - revoke refresh token
    */
-  async logout(request: FastifyRequest<{
-    Body: { refreshToken: string }
-  }>, reply: FastifyReply) {
+  async logout(
+    request: FastifyRequest<{
+      Body: { refreshToken: string };
+    }>,
+    reply: FastifyReply
+  ) {
     try {
       const { refreshToken } = request.body;
 
@@ -115,9 +121,12 @@ class AuthController {
   /**
    * Logout from all devices - revoke all refresh tokens for user
    */
-  async logoutAll(request: FastifyRequest<{
-    Body: { userId: string }
-  }>, reply: FastifyReply) {
+  async logoutAll(
+    request: FastifyRequest<{
+      Body: { userId: string };
+    }>,
+    reply: FastifyReply
+  ) {
     try {
       const { userId } = request.body;
 
@@ -147,10 +156,7 @@ class AuthController {
    * Uses Fastify JWT plugin
    */
   private async generateAccessToken(userId: string, request: FastifyRequest): Promise<string> {
-    return request.server.jwt.sign(
-      { user: userId },
-      { expiresIn: '15m' }
-    );
+    return request.server.jwt.sign({ user: userId }, { expiresIn: '15m' });
   }
 }
 

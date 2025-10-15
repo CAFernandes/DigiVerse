@@ -28,10 +28,10 @@ export function handleError(error: any, reply: FastifyReply) {
       status: false,
       message: 'Erro de validação',
       code: ErrorCode.VALIDATION_ERROR,
-      errors: error.issues.map(issue => ({
+      errors: error.issues.map((issue) => ({
         field: issue.path.join('.'),
         message: issue.message,
-        code: issue.code,
+        code: issue.code
       })),
       ...(process.env.NODE_ENV === 'development' && {
         stack: error.stack
@@ -63,8 +63,10 @@ export function handleError(error: any, reply: FastifyReply) {
   }
 
   // Erros de conexão do Prisma
-  if (error?.name === 'PrismaClientInitializationError' ||
-      error?.name === 'PrismaClientRustPanicError') {
+  if (
+    error?.name === 'PrismaClientInitializationError' ||
+    error?.name === 'PrismaClientRustPanicError'
+  ) {
     const response = {
       status: false,
       message: 'Erro interno do servidor',
@@ -113,9 +115,10 @@ export function handleError(error: any, reply: FastifyReply) {
 
   const response = {
     status: false,
-    message: process.env.NODE_ENV === 'production'
-      ? 'Erro interno do servidor'
-      : error.message || 'Erro interno do servidor',
+    message:
+      process.env.NODE_ENV === 'production'
+        ? 'Erro interno do servidor'
+        : error.message || 'Erro interno do servidor',
     code: ErrorCode.INTERNAL_ERROR,
     ...(process.env.NODE_ENV === 'development' && {
       stack: error.stack,

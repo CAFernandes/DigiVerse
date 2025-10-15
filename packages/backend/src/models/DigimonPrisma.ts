@@ -8,10 +8,10 @@ import {
 } from '../errors/AppError';
 
 interface DigimonInterface {
-  "name": string,
-  "level": number,
-  "digievolutions": { after: number }[]
-  "degievolutions": { before: number }[]
+  name: string;
+  level: number;
+  digievolutions: { after: number }[];
+  degievolutions: { before: number }[];
 }
 
 class DigimonPrisma {
@@ -31,7 +31,7 @@ class DigimonPrisma {
       }
     });
 
-    return digimons.map(digimon => ({
+    return digimons.map((digimon) => ({
       id: digimon.id,
       name: digimon.name,
       title: digimon.level.title,
@@ -97,7 +97,7 @@ class DigimonPrisma {
       }
     });
 
-    return digimons.map(digimon => ({
+    return digimons.map((digimon) => ({
       id: digimon.id,
       name: digimon.name,
       title: digimon.level.title,
@@ -124,7 +124,7 @@ class DigimonPrisma {
       }
     });
 
-    return digimons.map(digimon => ({
+    return digimons.map((digimon) => ({
       id: digimon.id,
       name: digimon.name,
       title: digimon.level.title,
@@ -153,8 +153,8 @@ class DigimonPrisma {
     });
 
     return evolutions
-      .filter(evo => evo.after !== null)
-      .map(evo => ({
+      .filter((evo) => evo.after !== null)
+      .map((evo) => ({
         id: evo.after!.id,
         name: evo.after!.name,
         level: evo.after!.level.title
@@ -181,7 +181,7 @@ class DigimonPrisma {
       }
     });
 
-    return devolutions.map(devo => ({
+    return devolutions.map((devo) => ({
       id: devo.digimon.id,
       name: devo.digimon.name,
       level: devo.digimon.level.title
@@ -213,7 +213,7 @@ class DigimonPrisma {
         // Create digievolutions
         if (digievolutions && digievolutions.length > 0) {
           await tx.digievolution.createMany({
-            data: digievolutions.map(evo => ({
+            data: digievolutions.map((evo) => ({
               digimonId: newDigimon.id,
               afterId: evo.after,
               evolutionTypeId: normalEvolutionType.id
@@ -224,7 +224,7 @@ class DigimonPrisma {
         // Create degievolutions (reverse relationships)
         if (degievolutions && degievolutions.length > 0) {
           await tx.digievolution.createMany({
-            data: degievolutions.map(devo => ({
+            data: degievolutions.map((devo) => ({
               digimonId: devo.before,
               afterId: newDigimon.id,
               evolutionTypeId: normalEvolutionType.id
@@ -277,7 +277,7 @@ class DigimonPrisma {
         // Add new digievolutions
         if (digievolutions && digievolutions.length > 0) {
           await tx.digievolution.createMany({
-            data: digievolutions.map(evo => ({
+            data: digievolutions.map((evo) => ({
               digimonId: id,
               afterId: evo.after,
               evolutionTypeId: normalEvolutionType.id
@@ -289,7 +289,7 @@ class DigimonPrisma {
         // Add new degievolutions
         if (degievolutions && degievolutions.length > 0) {
           await tx.digievolution.createMany({
-            data: degievolutions.map(devo => ({
+            data: degievolutions.map((devo) => ({
               digimonId: devo.before,
               afterId: id,
               evolutionTypeId: normalEvolutionType.id
@@ -410,7 +410,7 @@ class DigimonPrisma {
     ]);
 
     return {
-      digimons: digimons.map(d => ({
+      digimons: digimons.map((d) => ({
         id: d.id,
         name: d.name,
         level: d.level.title,
@@ -436,7 +436,10 @@ class DigimonPrisma {
   async getEvolutionTree(id: number) {
     const visited = new Set<number>();
 
-    const buildTree = async (digimonId: number, direction: 'forward' | 'backward' | 'both'): Promise<any> => {
+    const buildTree = async (
+      digimonId: number,
+      direction: 'forward' | 'backward' | 'both'
+    ): Promise<any> => {
       if (visited.has(digimonId)) {
         return null; // Prevent infinite loops
       }
@@ -502,7 +505,7 @@ class DigimonPrisma {
         if (evolutions.length > 0) {
           node.evolvesTo = await Promise.all(
             evolutions
-              .filter(evo => evo.after !== null && !visited.has(evo.after.id))
+              .filter((evo) => evo.after !== null && !visited.has(evo.after.id))
               .map(async (evo) => ({
                 evolutionType: evo.evolutionType.name,
                 ...(await buildTree(evo.after!.id, 'forward'))
@@ -532,7 +535,7 @@ class DigimonPrisma {
         if (preEvolutions.length > 0) {
           node.evolvesFrom = await Promise.all(
             preEvolutions
-              .filter(devo => !visited.has(devo.digimon.id))
+              .filter((devo) => !visited.has(devo.digimon.id))
               .map(async (devo) => ({
                 evolutionType: devo.evolutionType.name,
                 ...(await buildTree(devo.digimon.id, 'backward'))
