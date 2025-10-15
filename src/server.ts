@@ -31,7 +31,7 @@ app.setErrorHandler((error, request, reply) => {
 
 // Static files
 app.register(import('@fastify/static'), {
-  root: path.resolve(__dirname, '..', 'images'),
+  root: path.resolve(__dirname, '..', '..', 'images'),
   prefix: '/images/',
 });
 
