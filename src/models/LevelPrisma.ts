@@ -1,45 +1,90 @@
 import prisma from '../database/prisma';
-import DigimonPrisma from './DigimonPrisma';
-
-const digi = new DigimonPrisma();
+import { Level } from '@prisma/client';
+import { NotFoundError, DatabaseError, AlreadyExistsError } from '../errors/AppError';
 
 class LevelPrisma {
-  async index() {
-    const levels = await prisma.level.findMany({
-      orderBy: {
-        id: 'asc'
+  /**
+   * Get all levels with Digimon count
+   */
+  async getAllLevels(): Promise<Array<Level & { _count: { digimons: number } }>> {
+    try {
+      return await prisma.level.findMany({
+        include: {
+          _count: {
+            select: { digimons: true }
+          }
+        },
+        orderBy: {
+          id: 'asc'
+        }
+      });
+    } catch (error) {
+      throw new DatabaseError('Erro ao buscar levels', error);
+    }
+  }
+
+  /**
+   * Get level by ID with Digimon count
+   */
+  async getLevelById(id: number): Promise<Level & { _count: { digimons: number } }> {
+    try {
+      const level = await prisma.level.findUnique({
+        where: { id },
+        include: {
+          _count: {
+            select: { digimons: true }
+          }
+        }
+      });
+
+      if (!level) {
+        throw new NotFoundError('Level');
       }
-    });
-    return levels;
+
+      return level;
+    } catch (error) {
+      if (error instanceof NotFoundError) {
+        throw error;
+      }
+      throw new DatabaseError('Erro ao buscar level por ID', error);
+    }
   }
 
-  async show(id: number) {
-    // Get max level id
-    const maxLevel = await prisma.level.findFirst({
-      select: { id: true },
-      orderBy: { id: 'desc' }
-    });
+  /**
+   * Get all Digimons by level ID
+   */
+  async getDigimonsByLevel(levelId: number) {
+    try {
+      const digimons = await prisma.digimon.findMany({
+        where: { levelId },
+        select: {
+          id: true,
+          name: true,
+          level: {
+            select: {
+              title: true
+            }
+          }
+        },
+        orderBy: {
+          name: 'asc'
+        }
+      });
 
-    if (!maxLevel || id > maxLevel.id || id < 1) {
-      return { status: false, message: `Not found this level: ${id}` };
+      return digimons.map(digimon => ({
+        id: digimon.id,
+        name: digimon.name,
+        level: digimon.level.title,
+        image: `${process.env.URL_APP}:${process.env.PORT}/images/${digimon.name}.jpg`
+      }));
+    } catch (error) {
+      throw new DatabaseError('Erro ao buscar Digimons por level', error);
     }
-
-    const levels = await digi.getDigimonsByLevel(id);
-    const digimons = [];
-
-    for (const digimon of levels) {
-      const digievoltuions = await digi.getDigievolutions(digimon.id);
-      const degeevolutions = await digi.getDegeevolutions(digimon.id);
-      digimons.push({ ...digimon, digievoltuions, degeevolutions });
-    }
-
-    return {
-      status: true,
-      message: `Find a total of ${digimons.length} digimons`,
-      digimons
-    };
   }
 
+  /**
+   * Create new level (admin only)
+   */
   async insert(title: string) {
     try {
       const level = await prisma.level.create({
@@ -48,34 +93,46 @@ class LevelPrisma {
 
       return {
         status: true,
-        message: `Level inserted in ID: ${level.id}, of success`
+        message: 'Level criado com sucesso',
+        level
       };
-    } catch (e: any) {
-      console.log(e);
-      return {
-        status: false,
-        message: e?.message || 'Database error'
-      };
+    } catch (error: any) {
+      if (error?.code === 'P2002') {
+        throw new AlreadyExistsError('Level com este título');
+      }
+      throw new DatabaseError('Erro ao criar level', error);
     }
   }
 
-  async update(title: string, id: number) {
+  /**
+   * Update level (admin only)
+   */
+  async update(id: number, title: string) {
     try {
-      await prisma.level.update({
+      const level = await prisma.level.update({
         where: { id },
         data: { title }
       });
 
-      return { status: true, message: 'Level updated' };
-    } catch (e: any) {
-      console.log(e);
       return {
-        status: false,
-        message: e?.message || 'Database error'
+        status: true,
+        message: 'Level atualizado com sucesso',
+        level
       };
+    } catch (error: any) {
+      if (error?.code === 'P2025') {
+        throw new NotFoundError('Level');
+      }
+      if (error?.code === 'P2002') {
+        throw new AlreadyExistsError('Level com este título');
+      }
+      throw new DatabaseError('Erro ao atualizar level', error);
     }
   }
 
+  /**
+   * Delete level (admin only)
+   */
   async delete(id: number) {
     try {
       await prisma.level.delete({
@@ -84,16 +141,14 @@ class LevelPrisma {
 
       return {
         status: true,
-        message: `Level at id: ${id}, success deleted`,
+        message: `Level deletado com sucesso`,
         deleted: 1
       };
     } catch (error: any) {
-      console.log(error);
-      return {
-        status: false,
-        message: error?.message || 'Database error',
-        error
-      };
+      if (error?.code === 'P2025') {
+        throw new NotFoundError('Level');
+      }
+      throw new DatabaseError('Erro ao deletar level', error);
     }
   }
 }

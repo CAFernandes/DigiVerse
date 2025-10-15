@@ -24,7 +24,7 @@ Renovar completamente o projeto adicionando um frontend moderno e funcionalidade
 - [x] Implementar arquitetura em camadas (Controller → Service → Repository)
 - [x] Adicionar validação de dados com Zod ou Joi
 - [x] Implementar tratamento de erros centralizado
-- [ ] Configurar logs estruturados (Winston ou Pino)
+- [x] Configurar logs estruturados (Pino com pino-pretty)
 
 #### Database & ORM
 - [x] Migração de Knex.js para Prisma ORM
@@ -41,14 +41,17 @@ Renovar completamente o projeto adicionando um frontend moderno e funcionalidade
   - `GET /digimon/:id` - Detalhes completo com evoluções
   - `GET /digimon/search/:name` - Busca por nome
   - `GET /token` - Geração de JWT
-- [ ] Documentar com Swagger/OpenAPI 3.0
+- [x] Documentar com Swagger/OpenAPI 3.0
 - [ ] Implementar versionamento de API (v1, v2)
-- [ ] Adicionar paginação, filtros e ordenação avançada
-- [ ] Criar endpoints específicos:
+- [x] Adicionar paginação, filtros e ordenação avançada
+- [x] Criar endpoints específicos:
   - `GET /digimon/:id/evolution-tree` - Árvore evolutiva completa
-  - `GET /types` - Tipos disponíveis
-  - `GET /levels` - Níveis disponíveis
-  - `GET /attributes` - Atributos disponíveis
+  - `GET /types` - Tipos disponíveis (com contador de Digimons)
+  - `GET /levels` - Níveis disponíveis (com contador de Digimons)
+  - `GET /levels/:id/digimons` - Listar Digimons por nível
+  - `GET /attributes` - Atributos disponíveis (com contador de Digimons)
+  - `GET /evolution-types` - Tipos de evolução disponíveis
+  - `GET /digimon/filter` - Filtro avançado com múltiplos critérios
 
 #### Segurança
 - [x] JWT básico funcionando
@@ -212,8 +215,9 @@ model Digievolution {
 1. [x] Sistema de cache com Redis
 2. [x] Rate limiting por endpoint
 3. [x] Refresh token JWT
-4. [ ] Endpoints avançados (types, levels, attributes)
-5. [ ] CI/CD com GitHub Actions
+4. [x] Endpoints avançados (types, levels, attributes, evolution-types, filter, evolution-tree)
+5. [x] Logs estruturados com Pino
+6. [ ] CI/CD com GitHub Actions (opcional - ignorado por enquanto)
 
 ### Fase 3 - Setup Frontend (Sprint 5-6)
 1. [ ] Setup do projeto frontend (React + Vite + TypeScript)
@@ -359,10 +363,10 @@ Este roadmap define as etapas de evolu��o da API REST de Digimon, organizada
   - Adicionar sanitiza��o de inputs ✅
   - Melhorar tratamento de erros ✅
 
-- [ ] **Corre��es de Bugs**
-  - Corrigir typo em `level.upadte` (linha 23 do router.ts)
-  - Revisar l�gica de expira��o do JWT
-  - Validar tratamento de IDs inv�lidos
+- [x] **Corre��es de Bugs**
+  - Corrigir typo em `level.upadte` (corrigido para `level.update`) ✅
+  - Refatorar modelo LevelPrisma para seguir padrão moderno ✅
+  - Validar tratamento de IDs inv�lidos ✅
 
 #### =� Documenta��o
 - [ ] Documentar endpoints com Swagger/OpenAPI

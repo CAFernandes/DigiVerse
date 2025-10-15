@@ -1,52 +1,150 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import LevelPrisma from '../models/LevelPrisma';
+import { InvalidInputError } from '../errors/AppError';
 
-const level = new LevelPrisma();
+const levelModel = new LevelPrisma();
 
 class Levels {
+  /**
+   * GET /levels - List all levels with Digimon count
+   */
   async index(req: FastifyRequest, res: FastifyReply) {
-    const levels = await level.index();
-    return res.status(200).send(levels);
+    const cacheKey = req.cache.generateKey('levels', 'all');
+
+    // Try cache first
+    const cachedResult = await req.cache.get(cacheKey);
+    if (cachedResult) {
+      return res.status(200).send(cachedResult);
+    }
+
+    const levels = await levelModel.getAllLevels();
+
+    const result = {
+      status: true,
+      message: 'Levels encontrados',
+      total: levels.length,
+      levels: levels.map(level => ({
+        id: level.id,
+        title: level.title,
+        digimonCount: level._count.digimons
+      }))
+    };
+
+    // Cache for 15 minutes (levels change rarely)
+    await req.cache.set(cacheKey, result, 900);
+
+    return res.status(200).send(result);
   }
+
+  /**
+   * GET /levels/:id - Get level by ID with Digimon count
+   */
   async show(req: FastifyRequest, res: FastifyReply) {
-    const { leveling } = req.params as { leveling: string };
-    const id = Number(leveling);
-    if (isNaN(id)) {
-      return res.status(406).send({ status: false, message: 'Not a number level' });
+    const { id } = req.params as { id: string };
+
+    if (isNaN(Number(id))) {
+      throw new InvalidInputError('ID deve ser um número válido');
     }
-    const digimons = await level.show(id);
-    if (digimons.status) {
-      return res.status(200).send(digimons);
-    } else {
-      return res.status(404).send(digimons);
+
+    const cacheKey = req.cache.generateKey('level', 'detail', id);
+
+    // Try cache first
+    const cachedResult = await req.cache.get(cacheKey);
+    if (cachedResult) {
+      return res.status(200).send(cachedResult);
     }
+
+    const level = await levelModel.getLevelById(Number(id));
+
+    const result = {
+      status: true,
+      message: 'Level encontrado',
+      level: {
+        id: level.id,
+        title: level.title,
+        digimonCount: level._count.digimons
+      }
+    };
+
+    // Cache for 15 minutes
+    await req.cache.set(cacheKey, result, 900);
+
+    return res.status(200).send(result);
   }
+
+  /**
+   * GET /levels/:id/digimons - Get all Digimons for a specific level
+   */
+  async getDigimonsByLevel(req: FastifyRequest, res: FastifyReply) {
+    const { id } = req.params as { id: string };
+
+    if (isNaN(Number(id))) {
+      throw new InvalidInputError('ID deve ser um número válido');
+    }
+
+    const cacheKey = req.cache.generateKey('level', 'digimons', id);
+
+    // Try cache first
+    const cachedResult = await req.cache.get(cacheKey);
+    if (cachedResult) {
+      return res.status(200).send(cachedResult);
+    }
+
+    const digimons = await levelModel.getDigimonsByLevel(Number(id));
+
+    const result = {
+      status: true,
+      message: `${digimons.length} Digimon(s) encontrado(s)`,
+      total: digimons.length,
+      digimons
+    };
+
+    // Cache for 10 minutes
+    await req.cache.set(cacheKey, result, 600);
+
+    return res.status(200).send(result);
+  }
+
+  /**
+   * POST /levels - Create new level (admin only)
+   */
   async insert(req: FastifyRequest, res: FastifyReply) {
     const { title } = req.body as { title: string };
-    const inserted = await level.insert(title);
-    if (inserted.status) {
-      res.status(201).send(inserted);
-    } else {
-      res.status(400).send(inserted);
-    }
+    const result = await levelModel.insert(title);
+
+    // Invalidate cache
+    await req.cache.deleteByPattern('levels:*');
+
+    return res.status(201).send(result);
   }
-  async upadte(req: FastifyRequest, res: FastifyReply) {
+
+  /**
+   * PUT /levels - Update level (admin only)
+   */
+  async update(req: FastifyRequest, res: FastifyReply) {
     const { title, id } = req.body as { title: string; id: number };
-    const updated = await level.update(title, id);
-    if (updated.status) {
-      res.status(201).send(updated);
-    } else {
-      res.status(400).send(updated);
-    }
+    const result = await levelModel.update(id, title);
+
+    // Invalidate cache
+    await req.cache.delete(req.cache.generateKey('level', 'detail', id));
+    await req.cache.deleteByPattern('levels:*');
+
+    return res.status(200).send(result);
   }
+
+  /**
+   * DELETE /levels - Delete level (admin only)
+   */
   async delete(req: FastifyRequest, res: FastifyReply) {
     const { id } = req.body as { id: number };
-    const deleted = await level.delete(id);
-    if (deleted.status) {
-      res.status(200).send(deleted);
-    } else {
-      res.status(500).send(deleted);
-    }
+    const result = await levelModel.delete(id);
+
+    // Invalidate cache
+    await req.cache.delete(req.cache.generateKey('level', 'detail', id));
+    await req.cache.deleteByPattern('levels:*');
+
+    return res.status(200).send(result);
   }
 }
+
 export default Levels;

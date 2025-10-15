@@ -416,6 +416,128 @@ describe('Advanced Endpoints Integration Tests', () => {
     });
   });
 
+  describe('GET /levels', () => {
+    it('should return all levels with authentication', async () => {
+      const response = await fetch(`${BASE_URL}/levels`, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      });
+
+      expect(response.status).toBe(200);
+      const data = await response.json();
+      expect(data.status).toBe(true);
+      expect(data.message).toBe('Levels encontrados');
+      expect(Array.isArray(data.levels)).toBe(true);
+      expect(data.total).toBeGreaterThan(0);
+
+      // Verify level structure
+      if (data.levels.length > 0) {
+        const level = data.levels[0];
+        expect(level).toHaveProperty('id');
+        expect(level).toHaveProperty('title');
+        expect(level).toHaveProperty('digimonCount');
+      }
+    });
+
+    it('should return 403 without authentication', async () => {
+      const response = await fetch(`${BASE_URL}/levels`);
+      expect(response.status).toBe(403);
+    });
+  });
+
+  describe('GET /levels/:id', () => {
+    it('should return specific level with authentication', async () => {
+      const response = await fetch(`${BASE_URL}/levels/3`, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      });
+
+      expect(response.status).toBe(200);
+      const data = await response.json();
+      expect(data.status).toBe(true);
+      expect(data.message).toBe('Level encontrado');
+      expect(data.level).toHaveProperty('id', 3);
+      expect(data.level).toHaveProperty('title');
+      expect(data.level).toHaveProperty('digimonCount');
+    });
+
+    it('should return 404 for non-existent level', async () => {
+      const response = await fetch(`${BASE_URL}/levels/99999`, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      });
+
+      expect(response.status).toBe(404);
+      const data = await response.json();
+      expect(data.status).toBe(false);
+    });
+
+    it('should return 400 for invalid ID', async () => {
+      const response = await fetch(`${BASE_URL}/levels/invalid`, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      });
+
+      expect(response.status).toBe(400);
+      const data = await response.json();
+      expect(data.status).toBe(false);
+    });
+  });
+
+  describe('GET /levels/:id/digimons', () => {
+    it('should return digimons for a specific level', async () => {
+      const response = await fetch(`${BASE_URL}/levels/3/digimons`, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      });
+
+      expect(response.status).toBe(200);
+      const data = await response.json();
+      expect(data.status).toBe(true);
+      expect(Array.isArray(data.digimons)).toBe(true);
+      expect(data.total).toBeGreaterThan(0);
+
+      // Verify digimon structure
+      if (data.digimons.length > 0) {
+        const digimon = data.digimons[0];
+        expect(digimon).toHaveProperty('id');
+        expect(digimon).toHaveProperty('name');
+        expect(digimon).toHaveProperty('level');
+        expect(digimon).toHaveProperty('image');
+      }
+    });
+
+    it('should return 404 for non-existent level', async () => {
+      const response = await fetch(`${BASE_URL}/levels/99999/digimons`, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      });
+
+      expect(response.status).toBe(404);
+    });
+
+    it('should return 400 for invalid ID', async () => {
+      const response = await fetch(`${BASE_URL}/levels/invalid/digimons`, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      });
+
+      expect(response.status).toBe(400);
+    });
+
+    it('should return 403 without authentication', async () => {
+      const response = await fetch(`${BASE_URL}/levels/3/digimons`);
+      expect(response.status).toBe(403);
+    });
+  });
+
   describe('Cache validation', () => {
     it('should cache /types responses', async () => {
       // First request
@@ -477,6 +599,48 @@ describe('Advanced Endpoints Integration Tests', () => {
 
       // Second request (should be cached)
       const response2 = await fetch(`${BASE_URL}/digimon/2/evolution-tree`, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      });
+      const data2 = await response2.json();
+
+      expect(response2.status).toBe(200);
+      expect(data2).toEqual(data1);
+    });
+
+    it('should cache /levels responses', async () => {
+      // First request
+      const response1 = await fetch(`${BASE_URL}/levels`, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      });
+      const data1 = await response1.json();
+
+      // Second request (should be cached)
+      const response2 = await fetch(`${BASE_URL}/levels`, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      });
+      const data2 = await response2.json();
+
+      expect(response2.status).toBe(200);
+      expect(data2).toEqual(data1);
+    });
+
+    it('should cache /levels/:id/digimons responses', async () => {
+      // First request
+      const response1 = await fetch(`${BASE_URL}/levels/3/digimons`, {
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        }
+      });
+      const data1 = await response1.json();
+
+      // Second request (should be cached)
+      const response2 = await fetch(`${BASE_URL}/levels/3/digimons`, {
         headers: {
           'Authorization': `Bearer ${authToken}`
         }

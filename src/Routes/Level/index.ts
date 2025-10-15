@@ -2,13 +2,14 @@ import { FastifyPluginAsync } from 'fastify';
 import Level from '../../controllers/Level';
 import verifyToken from '../../services/validToken';
 
-const level = new Level();
+const levelController = new Level();
 
 const levelRoutes: FastifyPluginAsync = async (fastify) => {
-  fastify.get('/level', {
+  // GET /levels - List all levels with Digimon count
+  fastify.get('/levels', {
     preHandler: verifyToken,
     schema: {
-      description: 'Listar todos os níveis de Digimon',
+      description: 'Listar todos os níveis de Digimon (Fresh, In-Training, Rookie, Champion, Ultimate, Mega, etc)',
       tags: ['Levels'],
       summary: 'Listar Níveis',
       response: {
@@ -16,27 +17,143 @@ const levelRoutes: FastifyPluginAsync = async (fastify) => {
           type: 'object',
           properties: {
             status: { type: 'boolean', example: true },
-            message: { type: 'string', example: 'Níveis encontrados' },
+            message: { type: 'string', example: 'Levels encontrados' },
+            total: { type: 'number', example: 8 },
             levels: {
               type: 'array',
               items: {
                 type: 'object',
                 properties: {
                   id: { type: 'number', example: 1 },
-                  title: { type: 'string', example: 'Rookie' }
+                  title: { type: 'string', example: 'Rookie' },
+                  digimonCount: { type: 'number', example: 89 }
                 }
               }
             }
           }
+        },
+        404: {
+          type: 'object',
+          properties: {
+            status: { type: 'boolean', example: false },
+            message: { type: 'string', example: 'Levels não encontrados' },
+            code: { type: 'string', example: 'NOT_FOUND' }
+          }
         }
       }
     }
-  }, level.index.bind(level));
+  }, levelController.index.bind(levelController));
 
-  fastify.post('/level', {
+  // GET /levels/:id - Get level by ID
+  fastify.get('/levels/:id', {
     preHandler: verifyToken,
     schema: {
-      description: 'Criar um novo nível',
+      description: 'Buscar nível específico por ID',
+      tags: ['Levels'],
+      summary: 'Buscar Nível por ID',
+      params: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'ID do nível' }
+        },
+        required: ['id']
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            status: { type: 'boolean', example: true },
+            message: { type: 'string', example: 'Level encontrado' },
+            level: {
+              type: 'object',
+              properties: {
+                id: { type: 'number', example: 3 },
+                title: { type: 'string', example: 'Rookie' },
+                digimonCount: { type: 'number', example: 89 }
+              }
+            }
+          }
+        },
+        400: {
+          type: 'object',
+          properties: {
+            status: { type: 'boolean', example: false },
+            message: { type: 'string', example: 'ID deve ser um número válido' },
+            code: { type: 'string', example: 'INVALID_INPUT' }
+          }
+        },
+        404: {
+          type: 'object',
+          properties: {
+            status: { type: 'boolean', example: false },
+            message: { type: 'string', example: 'Level não encontrado' },
+            code: { type: 'string', example: 'NOT_FOUND' }
+          }
+        }
+      }
+    }
+  }, levelController.show.bind(levelController));
+
+  // GET /levels/:id/digimons - Get all Digimons for a specific level
+  fastify.get('/levels/:id/digimons', {
+    preHandler: verifyToken,
+    schema: {
+      description: 'Listar todos os Digimons de um nível específico',
+      tags: ['Levels'],
+      summary: 'Listar Digimons por Nível',
+      params: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'ID do nível' }
+        },
+        required: ['id']
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            status: { type: 'boolean', example: true },
+            message: { type: 'string', example: '89 Digimon(s) encontrado(s)' },
+            total: { type: 'number', example: 89 },
+            digimons: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'number', example: 2 },
+                  name: { type: 'string', example: 'Agumon' },
+                  level: { type: 'string', example: 'Rookie' },
+                  image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' }
+                }
+              }
+            }
+          }
+        },
+        400: {
+          type: 'object',
+          properties: {
+            status: { type: 'boolean', example: false },
+            message: { type: 'string', example: 'ID deve ser um número válido' },
+            code: { type: 'string', example: 'INVALID_INPUT' }
+          }
+        },
+        404: {
+          type: 'object',
+          properties: {
+            status: { type: 'boolean', example: false },
+            message: { type: 'string', example: 'Level não encontrado' },
+            code: { type: 'string', example: 'NOT_FOUND' }
+          }
+        }
+      }
+    }
+  }, levelController.getDigimonsByLevel.bind(levelController));
+
+  // POST /levels - Create new level (admin only)
+  fastify.post('/levels', {
+    preHandler: verifyToken,
+    schema: {
+      description: 'Criar um novo nível (apenas admin)',
       tags: ['Levels'],
       summary: 'Criar Nível',
       body: {
@@ -45,14 +162,24 @@ const levelRoutes: FastifyPluginAsync = async (fastify) => {
           title: { type: 'string', description: 'Nome do nível' }
         },
         required: ['title']
+      },
+      response: {
+        201: {
+          type: 'object',
+          properties: {
+            status: { type: 'boolean', example: true },
+            message: { type: 'string', example: 'Level criado com sucesso' }
+          }
+        }
       }
     }
-  }, level.insert.bind(level));
+  }, levelController.insert.bind(levelController));
 
-  fastify.put('/level', {
+  // PUT /levels - Update level (admin only)
+  fastify.put('/levels', {
     preHandler: verifyToken,
     schema: {
-      description: 'Atualizar um nível existente',
+      description: 'Atualizar um nível existente (apenas admin)',
       tags: ['Levels'],
       summary: 'Atualizar Nível',
       body: {
@@ -62,14 +189,24 @@ const levelRoutes: FastifyPluginAsync = async (fastify) => {
           title: { type: 'string', description: 'Novo nome do nível' }
         },
         required: ['id', 'title']
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            status: { type: 'boolean', example: true },
+            message: { type: 'string', example: 'Level atualizado com sucesso' }
+          }
+        }
       }
     }
-  }, level.upadte.bind(level));
+  }, levelController.update.bind(levelController));
 
-  fastify.delete('/level', {
+  // DELETE /levels - Delete level (admin only)
+  fastify.delete('/levels', {
     preHandler: verifyToken,
     schema: {
-      description: 'Deletar um nível',
+      description: 'Deletar um nível (apenas admin)',
       tags: ['Levels'],
       summary: 'Deletar Nível',
       body: {
@@ -78,25 +215,18 @@ const levelRoutes: FastifyPluginAsync = async (fastify) => {
           id: { type: 'number', description: 'ID do nível a ser deletado' }
         },
         required: ['id']
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            status: { type: 'boolean', example: true },
+            message: { type: 'string', example: 'Level deletado com sucesso' }
+          }
+        }
       }
     }
-  }, level.delete.bind(level));
-
-  fastify.get('/level/:leveling', {
-    preHandler: verifyToken,
-    schema: {
-      description: 'Buscar nível por título',
-      tags: ['Levels'],
-      summary: 'Buscar Nível por Título',
-      params: {
-        type: 'object',
-        properties: {
-          leveling: { type: 'string', description: 'Título do nível' }
-        },
-        required: ['leveling']
-      }
-    }
-  }, level.show.bind(level));
+  }, levelController.delete.bind(levelController));
 };
 
 export default levelRoutes;

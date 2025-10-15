@@ -21,8 +21,44 @@ import { handleError } from './errors/errorHandler';
 
 dotenv.config();
 
+// Pino logger configuration
+const isDevelopment = process.env.NODE_ENV !== 'production';
+
 const app = fastify({
-  logger: true
+  logger: {
+    level: process.env.LOG_LEVEL || 'info',
+    transport: isDevelopment
+      ? {
+          target: 'pino-pretty',
+          options: {
+            translateTime: 'HH:MM:ss Z',
+            ignore: 'pid,hostname',
+            colorize: true,
+            singleLine: false
+          }
+        }
+      : undefined,
+    serializers: {
+      req(request) {
+        return {
+          method: request.method,
+          url: request.url,
+          headers: {
+            host: request.headers.host,
+            'user-agent': request.headers['user-agent'],
+            'content-type': request.headers['content-type']
+          },
+          remoteAddress: request.ip,
+          remotePort: request.socket?.remotePort
+        };
+      },
+      res(reply) {
+        return {
+          statusCode: reply.statusCode
+        };
+      }
+    }
+  }
 });
 
 // Register plugins
