@@ -54,13 +54,13 @@ Renovar completamente o projeto adicionando um frontend moderno e funcionalidade
 - [x] JWT básico funcionando
 - [x] CORS configurado
 - [x] Helmet.js integrado
-- [ ] Refresh token JWT
+- [x] Refresh token JWT
 - [x] Rate limiting por endpoint
 - [ ] Sanitização de inputs
 - [x] Validação de dados com Zod
 
 #### Performance
-- [ ] Cache com Redis para queries frequentes
+- [x] Cache com Redis para queries frequentes
 - [x] Compressão de respostas (gzip/brotli) - Fastify built-in
 - [x] Query optimization - Prisma ORM com índices
 - [x] Lazy loading para árvores evolutivas - Implementado com Prisma includes
@@ -208,10 +208,10 @@ model Digievolution {
 4. [x] Implementar tratamento de erros centralizado
 5. [x] Documentar com Swagger/OpenAPI 3.0
 
-### Fase 2 - Backend Avançado (Sprint 3-4) - EM ANDAMENTO 🔄
+### Fase 2 - Backend Avançado (Sprint 3-4) - CONCLUÍDA ✅
 1. [x] Sistema de cache com Redis
 2. [x] Rate limiting por endpoint
-3. [ ] Refresh token JWT
+3. [x] Refresh token JWT
 4. [ ] Endpoints avançados (types, levels, attributes)
 5. [ ] CI/CD com GitHub Actions
 
@@ -378,17 +378,17 @@ Este roadmap define as etapas de evolu��o da API REST de Digimon, organizada
   - Adicionar filtros por n�vel, tipo, etc.
   - Otimizar queries do banco
 
-- [ ] **Cache**
-  - Implementar cache com Redis
-  - Cache de consultas frequentes
-  - Cache de imagens
+- [x] **Cache**
+  - Implementar cache com Redis ✅
+  - Cache de consultas frequentes ✅
+  - Cache de imagens (pendente - CDN)
 
 #### = Seguran�a
-- [ ] **Melhorias na Autentica��o**
-  - Implementar refresh tokens
-  - Melhorar gera��o de JWT (usar chaves fixas)
-  - Adicionar rate limiting
-  - Implementar RBAC (Role-Based Access Control)
+- [x] **Melhorias na Autenticação**
+  - Implementar refresh tokens ✅
+  - Melhorar geração de JWT (usar chaves fixas) ✅
+  - Adicionar rate limiting ✅
+  - Implementar RBAC (Role-Based Access Control) (pendente)
 
 - [ ] **Valida��es de Seguran�a**
   - Implementar CORS configur�vel

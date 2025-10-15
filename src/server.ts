@@ -11,6 +11,9 @@ import Digimon from './Routes/Digimon';
 import Level from './Routes/Level';
 import Index from './Routes/Index';
 import Auth from './Routes/Auth';
+import Types from './Routes/Types';
+import Attributes from './Routes/Attributes';
+import EvolutionTypes from './Routes/EvolutionTypes';
 import validationPlugin from './plugins/validation';
 import cachePlugin from './plugins/cache';
 import refreshTokenPlugin from './plugins/refreshToken';
@@ -112,6 +115,9 @@ app.register(import('@fastify/static'), {
 app.register(Auth);
 app.register(Digimon);
 app.register(Level);
+app.register(Types);
+app.register(Attributes);
+app.register(EvolutionTypes);
 app.register(Index);
 
 // Start server

@@ -135,6 +135,91 @@ class Digimons {
 
     return res.status(200).send(result);
   }
+
+  /**
+   * GET /digimon/filter - Advanced filter with multiple criteria
+   */
+  async filter(req: FastifyRequest, res: FastifyReply) {
+    const { name, levelId, typeId, attributeId, page, limit } = req.query as {
+      name?: string;
+      levelId?: string;
+      typeId?: string;
+      attributeId?: string;
+      page?: string;
+      limit?: string;
+    };
+
+    const filters = {
+      name,
+      levelId: levelId ? parseInt(levelId) : undefined,
+      typeId: typeId ? parseInt(typeId) : undefined,
+      attributeId: attributeId ? parseInt(attributeId) : undefined,
+      page: page ? parseInt(page) : 1,
+      limit: limit ? parseInt(limit) : 50
+    };
+
+    // Generate cache key based on filters
+    const cacheKey = req.cache.generateKey(
+      'digimon',
+      'filter',
+      JSON.stringify(filters)
+    );
+
+    // Try cache first
+    const cachedResult = await req.cache.get(cacheKey);
+    if (cachedResult) {
+      return res.status(200).send(cachedResult);
+    }
+
+    const result = await digi.filterDigimons(filters);
+
+    const response = {
+      status: true,
+      message: `${result.pagination.total} Digimon(s) encontrado(s)`,
+      ...result
+    };
+
+    // Cache for 5 minutes
+    await req.cache.set(cacheKey, response, 300);
+
+    return res.status(200).send(response);
+  }
+
+  /**
+   * GET /digimon/:id/evolution-tree - Get full evolution tree
+   */
+  async evolutionTree(req: FastifyRequest, res: FastifyReply) {
+    const { id } = req.params as { id: string };
+
+    if (isNaN(Number(id))) {
+      throw new InvalidInputError('ID deve ser um número válido');
+    }
+
+    const cacheKey = req.cache.generateKey('digimon', 'evolution-tree', id);
+
+    // Try cache first
+    const cachedResult = await req.cache.get(cacheKey);
+    if (cachedResult) {
+      return res.status(200).send(cachedResult);
+    }
+
+    const tree = await digi.getEvolutionTree(Number(id));
+
+    if (!tree) {
+      throw new NotFoundError('Digimon');
+    }
+
+    const response = {
+      status: true,
+      message: 'Árvore evolutiva encontrada',
+      tree
+    };
+
+    // Cache for 15 minutes (evolution trees are less frequently updated)
+    await req.cache.set(cacheKey, response, 900);
+
+    return res.status(200).send(response);
+  }
 }
 
 export default Digimons;

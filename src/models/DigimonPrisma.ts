@@ -338,6 +338,214 @@ class DigimonPrisma {
       throw new DatabaseError('Erro ao deletar Digimon', error);
     }
   }
+
+  /**
+   * Advanced filter with multiple criteria
+   */
+  async filterDigimons(filters: {
+    name?: string;
+    levelId?: number;
+    typeId?: number;
+    attributeId?: number;
+    page?: number;
+    limit?: number;
+  }) {
+    const { name, levelId, typeId, attributeId, page = 1, limit = 50 } = filters;
+
+    const where: any = {};
+
+    if (name) {
+      where.name = {
+        contains: name,
+        mode: 'insensitive'
+      };
+    }
+
+    if (levelId) {
+      where.levelId = levelId;
+    }
+
+    if (typeId) {
+      where.typeId = typeId;
+    }
+
+    if (attributeId) {
+      where.attributeId = attributeId;
+    }
+
+    const skip = (page - 1) * limit;
+
+    const [digimons, total] = await Promise.all([
+      prisma.digimon.findMany({
+        where,
+        select: {
+          id: true,
+          name: true,
+          level: {
+            select: {
+              id: true,
+              title: true
+            }
+          },
+          type: {
+            select: {
+              id: true,
+              name: true
+            }
+          },
+          attribute: {
+            select: {
+              id: true,
+              name: true
+            }
+          }
+        },
+        orderBy: {
+          name: 'asc'
+        },
+        skip,
+        take: limit
+      }),
+      prisma.digimon.count({ where })
+    ]);
+
+    return {
+      digimons: digimons.map(d => ({
+        id: d.id,
+        name: d.name,
+        level: d.level.title,
+        levelId: d.level.id,
+        type: d.type?.name || null,
+        typeId: d.type?.id || null,
+        attribute: d.attribute?.name || null,
+        attributeId: d.attribute?.id || null,
+        image: `${process.env.URL_APP}:${process.env.PORT}/images/${d.name}.jpg`
+      })),
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit)
+      }
+    };
+  }
+
+  /**
+   * Get full evolution tree for a Digimon (recursive)
+   */
+  async getEvolutionTree(id: number) {
+    const visited = new Set<number>();
+
+    const buildTree = async (digimonId: number, direction: 'forward' | 'backward' | 'both'): Promise<any> => {
+      if (visited.has(digimonId)) {
+        return null; // Prevent infinite loops
+      }
+
+      visited.add(digimonId);
+
+      const digimon = await prisma.digimon.findUnique({
+        where: { id: digimonId },
+        select: {
+          id: true,
+          name: true,
+          level: {
+            select: {
+              id: true,
+              title: true
+            }
+          },
+          type: {
+            select: {
+              name: true
+            }
+          },
+          attribute: {
+            select: {
+              name: true
+            }
+          }
+        }
+      });
+
+      if (!digimon) {
+        return null;
+      }
+
+      const node: any = {
+        id: digimon.id,
+        name: digimon.name,
+        level: digimon.level.title,
+        levelId: digimon.level.id,
+        type: digimon.type?.name || null,
+        attribute: digimon.attribute?.name || null,
+        image: `${process.env.URL_APP}:${process.env.PORT}/images/${digimon.name}.jpg`
+      };
+
+      // Get evolutions (forward)
+      if (direction === 'forward' || direction === 'both') {
+        const evolutions = await prisma.digievolution.findMany({
+          where: { digimonId },
+          select: {
+            after: {
+              select: {
+                id: true
+              }
+            },
+            evolutionType: {
+              select: {
+                name: true
+              }
+            }
+          }
+        });
+
+        if (evolutions.length > 0) {
+          node.evolvesTo = await Promise.all(
+            evolutions
+              .filter(evo => evo.after !== null && !visited.has(evo.after.id))
+              .map(async (evo) => ({
+                evolutionType: evo.evolutionType.name,
+                ...(await buildTree(evo.after!.id, 'forward'))
+              }))
+          );
+        }
+      }
+
+      // Get pre-evolutions (backward)
+      if (direction === 'backward' || direction === 'both') {
+        const preEvolutions = await prisma.digievolution.findMany({
+          where: { afterId: digimonId },
+          select: {
+            digimon: {
+              select: {
+                id: true
+              }
+            },
+            evolutionType: {
+              select: {
+                name: true
+              }
+            }
+          }
+        });
+
+        if (preEvolutions.length > 0) {
+          node.evolvesFrom = await Promise.all(
+            preEvolutions
+              .filter(devo => !visited.has(devo.digimon.id))
+              .map(async (devo) => ({
+                evolutionType: devo.evolutionType.name,
+                ...(await buildTree(devo.digimon.id, 'backward'))
+              }))
+          );
+        }
+      }
+
+      return node;
+    };
+
+    return await buildTree(id, 'both');
+  }
 }
 
 export default DigimonPrisma;
