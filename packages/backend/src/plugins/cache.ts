@@ -1,3 +1,4 @@
+import fp from 'fastify-plugin';
 import { FastifyPluginCallback } from 'fastify';
 import cacheService from '../services/cache';
 
@@ -25,8 +26,8 @@ const cachePlugin: FastifyPluginCallback = (fastify, opts, done) => {
   // Adiciona o serviço de cache à instância do Fastify
   fastify.decorate('cache', cacheService);
 
-  // Adiciona o cache ao request object
-  fastify.addHook('preHandler', (request, reply, done) => {
+  // Adiciona o cache ao request object usando onRequest (runs before preHandler)
+  fastify.addHook('onRequest', (request, reply, done) => {
     request.cache = cacheService;
     done();
   });
@@ -34,4 +35,5 @@ const cachePlugin: FastifyPluginCallback = (fastify, opts, done) => {
   done();
 };
 
-export default cachePlugin;
+// Export with fastify-plugin to skip encapsulation
+export default fp(cachePlugin, { name: 'cache-plugin' });

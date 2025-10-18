@@ -3,7 +3,7 @@
 FROM node:18-alpine
 
 # Install pnpm and dumb-init
-RUN npm install -g pnpm@10 && apk add --no-cache dumb-init
+RUN npm install -g pnpm@10 && apk add --no-cache dumb-init postgresql-client
 
 WORKDIR /app
 
@@ -20,6 +20,10 @@ RUN pnpm install --no-frozen-lockfile
 COPY --chown=nodejs:nodejs tsconfig.json ./
 COPY --chown=nodejs:nodejs prisma ./prisma
 COPY --chown=nodejs:nodejs src ./src
+COPY --chown=nodejs:nodejs docker-entrypoint.sh ./
+
+# Make entrypoint executable
+RUN chmod +x docker-entrypoint.sh
 
 # Generate Prisma Client
 RUN pnpm prisma:generate
@@ -39,6 +43,9 @@ EXPOSE 3333
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD node -e "require('http').get('http://localhost:3333/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
+
+# Use entrypoint script
+ENTRYPOINT ["./docker-entrypoint.sh"]
 
 # Start application with dumb-init
 CMD ["dumb-init", "node", "dist/src/server.js"]

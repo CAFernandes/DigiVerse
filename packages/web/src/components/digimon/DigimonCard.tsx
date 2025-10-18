@@ -35,7 +35,7 @@ export function DigimonCard({ digimon, onClick }: DigimonCardProps) {
           onError={(e) => {
             setImageError(true);
             const target = e.target as HTMLImageElement;
-            target.src = 'https://via.placeholder.com/300?text=No+Image';
+            target.src = 'https://placehold.co/300/transparent/581c87?font=roboto&text=No+Image';
           }}
         />
 

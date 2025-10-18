@@ -47,7 +47,7 @@ services:
     container_name: digimon_backend
     restart: unless-stopped
     ports:
-      - "${PORT:-3333}:3333"
+      - "3000:3000"
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-password}@postgres:5432/${DB_NAME:-digimon_db}
@@ -56,7 +56,7 @@ services:
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       JWT_SECRET: ${JWT_SECRET:-your-secret-key-here}
-      PORT: 3333
+      PORT: 3000
     depends_on:
       postgres:
         condition: service_healthy

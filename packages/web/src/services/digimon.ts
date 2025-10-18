@@ -7,7 +7,12 @@ export const digimonService = {
    */
   async getAll(): Promise<Digimon[]> {
     const { data } = await api.get<DigimonResponse>('/digimon');
-    return data.digimons || [];
+    // Map 'title' from API to 'level' for frontend
+    return (data.digimons || []).map(digimon => ({
+      ...digimon,
+      level: (digimon as any).title || digimon.level || '',
+      levelId: digimon.levelId || 0
+    }));
   },
 
   /**
@@ -61,5 +66,28 @@ export const digimonService = {
     await api.delete('/digimon', {
       data: { id }
     });
+  },
+
+  /**
+   * Filter Digimons with advanced criteria
+   */
+  async filter(params: {
+    name?: string;
+    levelId?: number;
+    typeId?: number;
+    attributeId?: number;
+    page?: number;
+    limit?: number;
+  }): Promise<{ digimons: Digimon[]; pagination: any }> {
+    const { data } = await api.get<any>('/digimon/filter', { params });
+    // Map 'title' from API to 'level' for frontend
+    const digimons = (data.digimons || []).map((digimon: any) => ({
+      ...digimon,
+      level: digimon.level || digimon.title || ''
+    }));
+    return {
+      digimons,
+      pagination: data.pagination || {}
+    };
   }
 };

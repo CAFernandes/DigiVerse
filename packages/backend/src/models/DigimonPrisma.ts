@@ -6,6 +6,7 @@ import {
   ValidationError,
   AppError
 } from '../errors/AppError';
+import { generateImageUrl } from '../utils/imageUrl';
 
 interface DigimonInterface {
   name: string;
@@ -22,7 +23,20 @@ class DigimonPrisma {
         name: true,
         level: {
           select: {
+            id: true,
             title: true
+          }
+        },
+        type: {
+          select: {
+            id: true,
+            name: true
+          }
+        },
+        attribute: {
+          select: {
+            id: true,
+            name: true
           }
         }
       },
@@ -35,7 +49,12 @@ class DigimonPrisma {
       id: digimon.id,
       name: digimon.name,
       title: digimon.level.title,
-      image: `${process.env.URL_APP}:${process.env.PORT}/images/${digimon.name}.jpg`
+      levelId: digimon.level.id,
+      type: digimon.type?.name || null,
+      typeId: digimon.type?.id || null,
+      attribute: digimon.attribute?.name || null,
+      attributeId: digimon.attribute?.id || null,
+      image: generateImageUrl(digimon.name)
     }));
   }
 
@@ -64,7 +83,7 @@ class DigimonPrisma {
           id: digimon.id,
           name: digimon.name,
           title: digimon.level.title,
-          image: `${process.env.URL_APP}/images/${digimon.name}.jpg`
+          image: generateImageUrl(digimon.name)
         }
       };
     } catch (error) {
@@ -101,7 +120,7 @@ class DigimonPrisma {
       id: digimon.id,
       name: digimon.name,
       title: digimon.level.title,
-      image: `${process.env.URL_APP}/images/${digimon.name}.jpg`
+      image: generateImageUrl(digimon.name)
     }));
   }
 
@@ -128,7 +147,7 @@ class DigimonPrisma {
       id: digimon.id,
       name: digimon.name,
       title: digimon.level.title,
-      image: `${process.env.URL_APP}/images/${digimon.name}.jpg`
+      image: generateImageUrl(digimon.name)
     }));
   }
 
@@ -157,7 +176,8 @@ class DigimonPrisma {
       .map((evo) => ({
         id: evo.after!.id,
         name: evo.after!.name,
-        level: evo.after!.level.title
+        level: evo.after!.level.title,
+        image: generateImageUrl(evo.after!.name)
       }));
   }
 
@@ -184,7 +204,8 @@ class DigimonPrisma {
     return devolutions.map((devo) => ({
       id: devo.digimon.id,
       name: devo.digimon.name,
-      level: devo.digimon.level.title
+      level: devo.digimon.level.title,
+      image: generateImageUrl(devo.digimon.name)
     }));
   }
 
@@ -419,7 +440,7 @@ class DigimonPrisma {
         typeId: d.type?.id || null,
         attribute: d.attribute?.name || null,
         attributeId: d.attribute?.id || null,
-        image: `${process.env.URL_APP}:${process.env.PORT}/images/${d.name}.jpg`
+        image: generateImageUrl(d.name)
       })),
       pagination: {
         total,
@@ -481,7 +502,7 @@ class DigimonPrisma {
         levelId: digimon.level.id,
         type: digimon.type?.name || null,
         attribute: digimon.attribute?.name || null,
-        image: `${process.env.URL_APP}:${process.env.PORT}/images/${digimon.name}.jpg`
+        image: generateImageUrl(digimon.name)
       };
 
       // Get evolutions (forward)

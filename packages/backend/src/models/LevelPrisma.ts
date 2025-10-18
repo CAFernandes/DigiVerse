@@ -1,4 +1,5 @@
 import prisma from '../database/prisma';
+import { generateImageUrl } from '../utils/imageUrl';
 import { Level } from '@prisma/client';
 import { NotFoundError, DatabaseError, AlreadyExistsError } from '../errors/AppError';
 
@@ -75,7 +76,7 @@ class LevelPrisma {
         id: digimon.id,
         name: digimon.name,
         level: digimon.level.title,
-        image: `${process.env.URL_APP}:${process.env.PORT}/images/${digimon.name}.jpg`
+        image: generateImageUrl(digimon.name)
       }));
     } catch (error) {
       throw new DatabaseError('Erro ao buscar Digimons por level', error);

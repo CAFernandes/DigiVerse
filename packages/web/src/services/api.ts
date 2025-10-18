@@ -13,8 +13,12 @@ api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('@digimon:token');
 
+    console.log('[API Interceptor] Token from localStorage:', token ? 'presente' : 'ausente');
+    console.log('[API Interceptor] Request URL:', config.url);
+
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
+      console.log('[API Interceptor] Token adicionado ao header');
     }
 
     return config;
@@ -30,11 +34,10 @@ api.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config;
 
-    // Don't intercept errors from /token or /auth/refresh endpoints
+    // Don't intercept errors from /token or /auth/* endpoints
     if (
       originalRequest?.url?.includes('/token') ||
-      originalRequest?.url?.includes('/auth/refresh') ||
-      originalRequest?.url?.includes('/auth/login')
+      originalRequest?.url?.includes('/auth/')
     ) {
       return Promise.reject(error);
     }
@@ -52,16 +55,18 @@ api.interceptors.response.use(
             }
           );
 
-          const { token, refreshToken: newRefreshToken } = response.data;
+          const { data } = response.data;
+          const newAccessToken = data.accessToken;
+          const newRefreshToken = data.refreshToken;
 
-          localStorage.setItem('@digimon:token', token);
+          localStorage.setItem('@digimon:token', newAccessToken);
           if (newRefreshToken) {
             localStorage.setItem('@digimon:refreshToken', newRefreshToken);
           }
 
           // Retry original request
-          if (error.config) {
-            error.config.headers.Authorization = `Bearer ${token}`;
+          if (error.config && error.config.headers) {
+            error.config.headers.Authorization = `Bearer ${newAccessToken}`;
             return api.request(error.config);
           }
         } catch (refreshError) {

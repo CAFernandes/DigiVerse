@@ -9,7 +9,7 @@ interface AuthContextData {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  signIn: (token: string) => void;
+  signIn: (credentials: { token: string; refreshToken: string }) => void;
   signOut: () => void;
 }
 
@@ -38,11 +38,26 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIsLoading(false);
   }, []);
 
-  const signIn = (token: string) => {
-    localStorage.setItem('@digimon:token', token);
+  const signIn = (credentials: { token: string; refreshToken: string }) => {
+    console.log('[AuthContext] signIn chamado com:', {
+      hasToken: !!credentials.token,
+      hasRefreshToken: !!credentials.refreshToken,
+      tokenLength: credentials.token?.length,
+      refreshTokenLength: credentials.refreshToken?.length
+    });
+
+    localStorage.setItem('@digimon:token', credentials.token);
+    localStorage.setItem('@digimon:refreshToken', credentials.refreshToken);
+
+    console.log('[AuthContext] Tokens salvos no localStorage');
+    console.log('[AuthContext] Verificando localStorage:', {
+      token: localStorage.getItem('@digimon:token')?.substring(0, 20) + '...',
+      refreshToken: localStorage.getItem('@digimon:refreshToken')?.substring(0, 20) + '...'
+    });
+
     setUser({
       id: 'user',
-      token
+      token: credentials.token
     });
   };
 

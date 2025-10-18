@@ -3,29 +3,28 @@ import jwt from 'jsonwebtoken';
 
 export default async function verifyToken(req: FastifyRequest, res: FastifyReply) {
   const bearerHeader = req.headers['authorization'];
-  if (bearerHeader !== undefined) {
-    const token = bearerHeader.replace(/(\w+\s)/, '');
-    const decode = jwt.decode(token);
-    let key = '';
-    if (typeof decode === 'object' && decode !== null) {
-      const now = Math.floor(Date.now() / 1000);
-      const iat = decode.iat || 0;
-      const exp = Math.floor(iat) + 1440 * 120;
-      if (now > exp) {
-        return res.status(401).send({ status: false, message: 'Token expired' });
-      }
-      key = decode.user;
-    } else {
-      key = 'invalid';
-    }
-    jwt.verify(token, key, { algorithms: ['HS256'] }, (err) => {
-      if (err) {
-        return res.status(401).send({ status: false, message: err.message });
-      } else {
-        // Continue to next handler
-      }
-    });
-  } else {
+  if (!bearerHeader) {
     return res.status(403).send({ status: false, message: 'Invalid token access' });
+  }
+
+  // Extract token from "Bearer <token>" format
+  const token = bearerHeader.split(' ')[1];
+  const secret = process.env.JWT_SECRET || 'your-secret-key';
+
+  if (!token) {
+    return res.status(401).send({ status: false, message: 'Token not provided' });
+  }
+
+  try {
+    const decoded = await new Promise((resolve, reject) => {
+      jwt.verify(token, secret, { algorithms: ['HS256'] }, (err, decoded) => {
+        if (err) reject(err);
+        else resolve(decoded);
+      });
+    });
+    req.log.info({ decoded }, 'Token verified successfully');
+  } catch (err: any) {
+    req.log.error({ err, token: token.substring(0, 20) + '...' }, 'Token verification failed');
+    return res.status(401).send({ status: false, message: err.message });
   }
 }

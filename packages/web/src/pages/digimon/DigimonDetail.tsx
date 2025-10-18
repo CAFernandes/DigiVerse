@@ -72,7 +72,7 @@ export function DigimonDetail() {
                     className="relative z-10 w-full h-full object-contain animate-float"
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
-                      target.src = 'https://via.placeholder.com/500?text=No+Image';
+                      target.src = 'https://placehold.co/500/transparent/581c87?font=roboto&text=No+Image';
                     }}
                   />
 
@@ -188,7 +188,7 @@ export function DigimonDetail() {
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                             onError={(e) => {
                               const target = e.target as HTMLImageElement;
-                              target.src = 'https://via.placeholder.com/200?text=No+Image';
+                              target.src = 'https://placehold.co/200/transparent/581c87?font=roboto&text=No+Image';
                             }}
                           />
                         </div>
@@ -230,7 +230,7 @@ export function DigimonDetail() {
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                             onError={(e) => {
                               const target = e.target as HTMLImageElement;
-                              target.src = 'https://via.placeholder.com/200?text=No+Image';
+                              target.src = 'https://placehold.co/200/transparent/581c87?font=roboto&text=No+Image';
                             }}
                           />
                         </div>

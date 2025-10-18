@@ -1,8 +1,10 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { digimonService } from '../../services/digimon';
 import { levelService } from '../../services/level';
+import { typeService } from '../../services/type';
+import { attributeService } from '../../services/attribute';
 import type { Digimon, Level } from '../../types';
 import { DigimonGrid } from '../../components/digimon/DigimonCard';
 import { SearchBar, FilterBar, SortBar } from '../../components/common/SearchAndFilter';
@@ -13,7 +15,21 @@ export function Home() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLevel, setSelectedLevel] = useState('');
+  const [selectedType, setSelectedType] = useState('');
+  const [selectedAttribute, setSelectedAttribute] = useState('');
   const [sortBy, setSortBy] = useState('name');
+
+  // Check if user is authenticated
+  const token = localStorage.getItem('@digimon:token');
+  const isAuthenticated = !!token;
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!isAuthenticated) {
+      console.log('[Home] Usuário não autenticado, redirecionando para login');
+      navigate('/login');
+    }
+  }, [isAuthenticated, navigate]);
 
   const {
     data: digimons,
@@ -22,7 +38,8 @@ export function Home() {
     refetch: refetchDigimons
   } = useQuery<Digimon[]>({
     queryKey: ['digimons'],
-    queryFn: digimonService.getAll
+    queryFn: digimonService.getAll,
+    enabled: isAuthenticated // Only fetch when authenticated
   });
 
   const {
@@ -30,7 +47,26 @@ export function Home() {
     isLoading: isLoadingLevels
   } = useQuery<Level[]>({
     queryKey: ['levels'],
-    queryFn: levelService.getAll
+    queryFn: levelService.getAll,
+    enabled: isAuthenticated
+  });
+
+  const {
+    data: types,
+    isLoading: isLoadingTypes
+  } = useQuery({
+    queryKey: ['types'],
+    queryFn: typeService.getAll,
+    enabled: isAuthenticated
+  });
+
+  const {
+    data: attributes,
+    isLoading: isLoadingAttributes
+  } = useQuery({
+    queryKey: ['attributes'],
+    queryFn: attributeService.getAll,
+    enabled: isAuthenticated
   });
 
   // Filter and sort logic
@@ -56,26 +92,36 @@ export function Home() {
       result = result.filter((d) => d.level === selectedLevel);
     }
 
+    // Apply type filter
+    if (selectedType) {
+      result = result.filter((d) => d.type === selectedType);
+    }
+
+    // Apply attribute filter
+    if (selectedAttribute) {
+      result = result.filter((d) => d.attribute === selectedAttribute);
+    }
+
     // Apply sorting
     result.sort((a, b) => {
       switch (sortBy) {
         case 'name':
-          return a.name.localeCompare(b.name);
+          return (a.name || '').localeCompare(b.name || '');
         case 'name-desc':
-          return b.name.localeCompare(a.name);
+          return (b.name || '').localeCompare(a.name || '');
         case 'level':
-          return a.level.localeCompare(b.level);
+          return (a.level || '').localeCompare(b.level || '');
         case 'id':
-          return a.id - b.id;
+          return (a.id || 0) - (b.id || 0);
         case 'id-desc':
-          return b.id - a.id;
+          return (b.id || 0) - (a.id || 0);
         default:
           return 0;
       }
     });
 
     return result;
-  }, [digimons, searchQuery, selectedLevel, sortBy]);
+  }, [digimons, searchQuery, selectedLevel, selectedType, selectedAttribute, sortBy]);
 
   // Prepare level filter options
   const levelOptions = useMemo(() => {
@@ -87,6 +133,26 @@ export function Home() {
     }));
   }, [levels, digimons]);
 
+  // Prepare type filter options
+  const typeOptions = useMemo(() => {
+    if (!types) return [];
+    return types.map((type: any) => ({
+      value: type.name,
+      label: type.name,
+      count: digimons?.filter((d) => d.type === type.name).length || 0
+    }));
+  }, [types, digimons]);
+
+  // Prepare attribute filter options
+  const attributeOptions = useMemo(() => {
+    if (!attributes) return [];
+    return attributes.map((attr: any) => ({
+      value: attr.name,
+      label: attr.name,
+      count: digimons?.filter((d) => d.attribute === attr.name).length || 0
+    }));
+  }, [attributes, digimons]);
+
   const sortOptions = [
     { value: 'name', label: 'Nome (A-Z)' },
     { value: 'name-desc', label: 'Nome (Z-A)' },
@@ -95,7 +161,7 @@ export function Home() {
     { value: 'id-desc', label: 'ID (Decrescente)' }
   ];
 
-  if (isLoadingDigimons || isLoadingLevels) {
+  if (isLoadingDigimons || isLoadingLevels || isLoadingTypes || isLoadingAttributes) {
     return <LoadingScreen message="Carregando o mundo digital..." />;
   }
 
@@ -138,15 +204,27 @@ export function Home() {
             />
 
             <div className="glass-card p-6 rounded-3xl space-y-6">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div className="flex-1">
-                  <FilterBar
-                    options={levelOptions}
-                    selectedValue={selectedLevel}
-                    onSelect={setSelectedLevel}
-                    label="Filtrar por Nível"
-                  />
-                </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <FilterBar
+                  options={levelOptions}
+                  selectedValue={selectedLevel}
+                  onSelect={setSelectedLevel}
+                  label="Filtrar por Nível"
+                />
+
+                <FilterBar
+                  options={typeOptions}
+                  selectedValue={selectedType}
+                  onSelect={setSelectedType}
+                  label="Filtrar por Tipo"
+                />
+
+                <FilterBar
+                  options={attributeOptions}
+                  selectedValue={selectedAttribute}
+                  onSelect={setSelectedAttribute}
+                  label="Filtrar por Atributo"
+                />
 
                 <SortBar options={sortOptions} selectedValue={sortBy} onSelect={setSortBy} />
               </div>
@@ -163,11 +241,13 @@ export function Home() {
                   Digimons
                 </p>
 
-                {(searchQuery || selectedLevel) && (
+                {(searchQuery || selectedLevel || selectedType || selectedAttribute) && (
                   <button
                     onClick={() => {
                       setSearchQuery('');
                       setSelectedLevel('');
+                      setSelectedType('');
+                      setSelectedAttribute('');
                     }}
                     className="text-sm text-red-400 hover:text-red-300 flex items-center gap-1"
                   >
@@ -218,6 +298,8 @@ export function Home() {
               onClick={() => {
                 setSearchQuery('');
                 setSelectedLevel('');
+                setSelectedType('');
+                setSelectedAttribute('');
               }}
               className="px-6 py-3 bg-gradient-to-r from-primary-500 to-secondary-500 hover:from-primary-600 hover:to-secondary-600 text-white font-semibold rounded-xl transition-all duration-300"
             >

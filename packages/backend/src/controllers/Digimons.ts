@@ -51,46 +51,60 @@ class Digimons {
       throw new InvalidInputError('ID deve ser um número válido');
     }
 
-    const cacheKey = req.cache.generateKey('digimon', 'detail', id);
+    // Verifica se o cache está disponível
+    if (req.cache && req.cache.generateKey) {
+      const cacheKey = req.cache.generateKey('digimon', 'detail', id);
 
-    // Tenta buscar do cache primeiro
-    const cachedResult = await req.cache.get(cacheKey);
-    if (cachedResult) {
-      return res.status(200).send(cachedResult);
+      // Tenta buscar do cache primeiro
+      const cachedResult = await req.cache.get(cacheKey);
+      if (cachedResult) {
+        return res.status(200).send(cachedResult);
+      }
     }
 
     const selected = await digi.getDigimonByID(Number(id));
-    const digievoltuions = await digi.getDigievolutions(Number(id));
+    const digievolutions = await digi.getDigievolutions(Number(id));
     const degeevolutions = await digi.getDegeevolutions(Number(id));
 
     const result = {
       status: true,
       message: 'Digimon encontrado',
-      digimon: { ...selected.digimon, digievoltuions, degeevolutions }
+      digimon: {
+        ...selected.digimon,
+        level: selected.digimon.title,  // Adiciona level explicitamente
+        digievolutions,
+        degeevolutions
+      }
     };
 
-    // Cache por 10 minutos (600 segundos) para detalhes específicos
-    await req.cache.set(cacheKey, result, 600);
+    // Cache por 10 minutos (600 segundos) para detalhes específicos se disponível
+    if (req.cache && req.cache.set) {
+      const cacheKey = req.cache.generateKey('digimon', 'detail', id);
+      await req.cache.set(cacheKey, result, 600);
+    }
 
     return res.status(200).send(result);
   }
   async find(req: FastifyRequest, res: FastifyReply) {
     const { name } = req.params as { name: string };
 
-    const cacheKey = req.cache.generateKey('digimon', 'search', name.toLowerCase());
+    // Verifica se o cache está disponível
+    if (req.cache && req.cache.generateKey) {
+      const cacheKey = req.cache.generateKey('digimon', 'search', name.toLowerCase());
 
-    // Tenta buscar do cache primeiro
-    const cachedResult = await req.cache.get(cacheKey);
-    if (cachedResult) {
-      return res.status(200).send(cachedResult);
+      // Tenta buscar do cache primeiro
+      const cachedResult = await req.cache.get(cacheKey);
+      if (cachedResult) {
+        return res.status(200).send(cachedResult);
+      }
     }
 
     const banco = await digi.getDigimonsByName(String(name));
     const digimons = [];
     for await (const digimon of banco) {
-      const digievoltuions = await digi.getDigievolutions(digimon.id);
+      const digievolutions = await digi.getDigievolutions(digimon.id);
       const degeevolutions = await digi.getDegeevolutions(digimon.id);
-      digimons.push({ ...digimon, digievoltuions, degeevolutions });
+      digimons.push({ ...digimon, level: digimon.title, digievolutions, degeevolutions });
     }
 
     const result = {
@@ -100,16 +114,21 @@ class Digimons {
       digimons
     };
 
-    // Cache por 5 minutos (300 segundos) para buscas
-    await req.cache.set(cacheKey, result, 300);
+    // Cache por 5 minutos (300 segundos) para buscas se disponível
+    if (req.cache && req.cache.set) {
+      const cacheKey = req.cache.generateKey('digimon', 'search', name.toLowerCase());
+      await req.cache.set(cacheKey, result, 300);
+    }
 
     return res.status(digimons.length > 0 ? 200 : 202).send(result);
   }
   async insert(req: FastifyRequest, res: FastifyReply) {
     const result = await digi.insert(req.body as DigimonInterface);
 
-    // Invalida cache relacionado a listagem de digimons
-    await req.cache.deleteByPattern('digimons:*');
+    // Invalida cache relacionado a listagem de digimons se disponível
+    if (req.cache && req.cache.deleteByPattern) {
+      await req.cache.deleteByPattern('digimons:*');
+    }
 
     return res.status(201).send({
       status: true,
@@ -121,9 +140,11 @@ class Digimons {
     const { digimon, id } = req.body as { digimon: any; id: number };
     const result = await digi.update(digimon, id);
 
-    // Invalida cache específico do digimon e listagem geral
-    await req.cache.delete(req.cache.generateKey('digimon', 'detail', id));
-    await req.cache.deleteByPattern('digimons:*');
+    // Invalida cache específico do digimon e listagem geral se disponível
+    if (req.cache && req.cache.delete) {
+      await req.cache.delete(req.cache.generateKey('digimon', 'detail', id));
+      await req.cache.deleteByPattern('digimons:*');
+    }
 
     return res.status(200).send({
       status: true,
@@ -135,9 +156,11 @@ class Digimons {
     const { id } = req.body as { id: number };
     const result = await digi.delete(id);
 
-    // Invalida cache específico do digimon e listagem geral
-    await req.cache.delete(req.cache.generateKey('digimon', 'detail', id));
-    await req.cache.deleteByPattern('digimons:*');
+    // Invalida cache específico do digimon e listagem geral se disponível
+    if (req.cache && req.cache.delete) {
+      await req.cache.delete(req.cache.generateKey('digimon', 'detail', id));
+      await req.cache.deleteByPattern('digimons:*');
+    }
 
     return res.status(200).send(result);
   }
@@ -164,13 +187,16 @@ class Digimons {
       limit: limit ? parseInt(limit) : 50
     };
 
-    // Generate cache key based on filters
-    const cacheKey = req.cache.generateKey('digimon', 'filter', JSON.stringify(filters));
+    // Verifica se o cache está disponível
+    if (req.cache && req.cache.generateKey) {
+      // Generate cache key based on filters
+      const cacheKey = req.cache.generateKey('digimon', 'filter', JSON.stringify(filters));
 
-    // Try cache first
-    const cachedResult = await req.cache.get(cacheKey);
-    if (cachedResult) {
-      return res.status(200).send(cachedResult);
+      // Try cache first
+      const cachedResult = await req.cache.get(cacheKey);
+      if (cachedResult) {
+        return res.status(200).send(cachedResult);
+      }
     }
 
     const result = await digi.filterDigimons(filters);
@@ -181,8 +207,11 @@ class Digimons {
       ...result
     };
 
-    // Cache for 5 minutes
-    await req.cache.set(cacheKey, response, 300);
+    // Cache for 5 minutes se disponível
+    if (req.cache && req.cache.set) {
+      const cacheKey = req.cache.generateKey('digimon', 'filter', JSON.stringify(filters));
+      await req.cache.set(cacheKey, response, 300);
+    }
 
     return res.status(200).send(response);
   }
@@ -197,12 +226,15 @@ class Digimons {
       throw new InvalidInputError('ID deve ser um número válido');
     }
 
-    const cacheKey = req.cache.generateKey('digimon', 'evolution-tree', id);
+    // Verifica se o cache está disponível
+    if (req.cache && req.cache.generateKey) {
+      const cacheKey = req.cache.generateKey('digimon', 'evolution-tree', id);
 
-    // Try cache first
-    const cachedResult = await req.cache.get(cacheKey);
-    if (cachedResult) {
-      return res.status(200).send(cachedResult);
+      // Try cache first
+      const cachedResult = await req.cache.get(cacheKey);
+      if (cachedResult) {
+        return res.status(200).send(cachedResult);
+      }
     }
 
     const tree = await digi.getEvolutionTree(Number(id));
@@ -217,8 +249,11 @@ class Digimons {
       tree
     };
 
-    // Cache for 15 minutes (evolution trees are less frequently updated)
-    await req.cache.set(cacheKey, response, 900);
+    // Cache for 15 minutes (evolution trees are less frequently updated) se disponível
+    if (req.cache && req.cache.set) {
+      const cacheKey = req.cache.generateKey('digimon', 'evolution-tree', id);
+      await req.cache.set(cacheKey, response, 900);
+    }
 
     return res.status(200).send(response);
   }

@@ -78,10 +78,16 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
                 type: 'array',
                 items: {
                   type: 'object',
+                  additionalProperties: true,
                   properties: {
                     id: { type: 'number', example: 1 },
                     name: { type: 'string', example: 'Agumon' },
                     title: { type: 'string', example: 'Rookie' },
+                    levelId: { type: 'number', example: 3 },
+                    type: { type: 'string', nullable: true, example: 'Vaccine' },
+                    typeId: { type: 'number', nullable: true, example: 2 },
+                    attribute: { type: 'string', nullable: true, example: 'Fire' },
+                    attributeId: { type: 'number', nullable: true, example: 2 },
                     image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' }
                   }
                 }
@@ -230,19 +236,23 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
               message: { type: 'string', example: 'Digimon encontrado' },
               digimon: {
                 type: 'object',
+                additionalProperties: true,
                 properties: {
                   id: { type: 'number', example: 1 },
                   name: { type: 'string', example: 'Agumon' },
                   title: { type: 'string', example: 'Rookie' },
+                  level: { type: 'string', example: 'Rookie' },
                   image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' },
-                  digievoltuions: {
+                  digievolutions: {
                     type: 'array',
                     items: {
                       type: 'object',
+                      additionalProperties: true,
                       properties: {
                         id: { type: 'number', example: 2 },
                         name: { type: 'string', example: 'Greymon' },
-                        evolutionType: { type: 'string', example: 'Evolução' }
+                        level: { type: 'string', example: 'Champion' },
+                        image: { type: 'string', example: 'http://localhost:3000/images/Greymon.jpg' }
                       }
                     }
                   },
@@ -250,10 +260,12 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
                     type: 'array',
                     items: {
                       type: 'object',
+                      additionalProperties: true,
                       properties: {
                         id: { type: 'number', example: 1 },
                         name: { type: 'string', example: 'Koromon' },
-                        evolutionType: { type: 'string', example: 'Devolução' }
+                        level: { type: 'string', example: 'In-Training' },
+                        image: { type: 'string', example: 'http://localhost:3000/images/Koromon.jpg' }
                       }
                     }
                   }
@@ -310,18 +322,23 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
                 type: 'array',
                 items: {
                   type: 'object',
+                  additionalProperties: true,
                   properties: {
                     id: { type: 'number', example: 1 },
                     name: { type: 'string', example: 'Agumon' },
                     title: { type: 'string', example: 'Rookie' },
+                    level: { type: 'string', example: 'Rookie' },
                     image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' },
-                    digievoltuions: {
+                    digievolutions: {
                       type: 'array',
                       items: {
                         type: 'object',
+                        additionalProperties: true,
                         properties: {
                           id: { type: 'number', example: 2 },
-                          name: { type: 'string', example: 'Greymon' }
+                          name: { type: 'string', example: 'Greymon' },
+                          level: { type: 'string', example: 'Champion' },
+                          image: { type: 'string', example: 'http://localhost:3000/images/Greymon.jpg' }
                         }
                       }
                     },
@@ -329,9 +346,12 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
                       type: 'array',
                       items: {
                         type: 'object',
+                        additionalProperties: true,
                         properties: {
                           id: { type: 'number', example: 1 },
-                          name: { type: 'string', example: 'Koromon' }
+                          name: { type: 'string', example: 'Koromon' },
+                          level: { type: 'string', example: 'In-Training' },
+                          image: { type: 'string', example: 'http://localhost:3000/images/Koromon.jpg' }
                         }
                       }
                     }
@@ -387,6 +407,7 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
                 type: 'array',
                 items: {
                   type: 'object',
+                  additionalProperties: true,
                   properties: {
                     id: { type: 'number', example: 1 },
                     name: { type: 'string', example: 'Agumon' },
@@ -442,6 +463,7 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
               message: { type: 'string', example: 'Árvore evolutiva encontrada' },
               tree: {
                 type: 'object',
+                additionalProperties: true,
                 description: 'Estrutura recursiva da árvore evolutiva',
                 properties: {
                   id: { type: 'number', example: 2 },
@@ -456,6 +478,7 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
                     description: 'Evoluções possíveis',
                     items: {
                       type: 'object',
+                      additionalProperties: true,
                       properties: {
                         evolutionType: { type: 'string', example: 'Normal' },
                         id: { type: 'number', example: 3 },
@@ -468,6 +491,7 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
                     description: 'Pré-evoluções',
                     items: {
                       type: 'object',
+                      additionalProperties: true,
                       properties: {
                         evolutionType: { type: 'string', example: 'Normal' },
                         id: { type: 'number', example: 1 },
