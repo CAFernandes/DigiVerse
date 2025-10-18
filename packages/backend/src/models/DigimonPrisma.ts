@@ -67,7 +67,20 @@ class DigimonPrisma {
           name: true,
           level: {
             select: {
+              id: true,
               title: true
+            }
+          },
+          type: {
+            select: {
+              id: true,
+              name: true
+            }
+          },
+          attribute: {
+            select: {
+              id: true,
+              name: true
             }
           }
         }
@@ -83,6 +96,11 @@ class DigimonPrisma {
           id: digimon.id,
           name: digimon.name,
           title: digimon.level.title,
+          levelId: digimon.level.id,
+          type: digimon.type?.name || null,
+          typeId: digimon.type?.id || null,
+          attribute: digimon.attribute?.name || null,
+          attributeId: digimon.attribute?.id || null,
           image: generateImageUrl(digimon.name)
         }
       };

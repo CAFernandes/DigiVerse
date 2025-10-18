@@ -142,13 +142,27 @@ export function DigimonDetail() {
 
               {/* Stats/Info Grid */}
               <div className="grid grid-cols-2 gap-4">
-                <div className="glass-dark p-4 rounded-xl">
-                  <p className="text-gray-400 text-sm mb-1">Nível ID</p>
-                  <p className="text-2xl font-bold text-primary-400">{digimon.levelId}</p>
-                </div>
+                {digimon.levelId && (
+                  <div className="glass-dark p-4 rounded-xl">
+                    <p className="text-gray-400 text-sm mb-1">Nível ID</p>
+                    <p className="text-2xl font-bold text-primary-400">{digimon.levelId}</p>
+                  </div>
+                )}
+                {digimon.typeId && (
+                  <div className="glass-dark p-4 rounded-xl">
+                    <p className="text-gray-400 text-sm mb-1">Tipo ID</p>
+                    <p className="text-2xl font-bold text-secondary-400">{digimon.typeId}</p>
+                  </div>
+                )}
+                {digimon.attributeId && (
+                  <div className="glass-dark p-4 rounded-xl">
+                    <p className="text-gray-400 text-sm mb-1">Atributo ID</p>
+                    <p className="text-2xl font-bold text-purple-400">{digimon.attributeId}</p>
+                  </div>
+                )}
                 <div className="glass-dark p-4 rounded-xl">
                   <p className="text-gray-400 text-sm mb-1">Evoluções</p>
-                  <p className="text-2xl font-bold text-secondary-400">
+                  <p className="text-2xl font-bold text-cyan-400">
                     {(digimon.digievolutions?.length || 0) + (digimon.degeevolutions?.length || 0)}
                   </p>
                 </div>

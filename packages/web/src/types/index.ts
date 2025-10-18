@@ -14,7 +14,9 @@ export interface Digimon {
   level: string;
   levelId: number;
   type?: string;
+  typeId?: number;
   attribute?: string;
+  attributeId?: number;
   description?: string;
   createdAt?: string;
   updatedAt?: string;

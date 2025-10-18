@@ -242,6 +242,11 @@ const digimonRoutes: FastifyPluginAsync = async (fastify) => {
                   name: { type: 'string', example: 'Agumon' },
                   title: { type: 'string', example: 'Rookie' },
                   level: { type: 'string', example: 'Rookie' },
+                  levelId: { type: 'number', example: 3 },
+                  type: { type: 'string', nullable: true, example: 'Vaccine' },
+                  typeId: { type: 'number', nullable: true, example: 2 },
+                  attribute: { type: 'string', nullable: true, example: 'Fire' },
+                  attributeId: { type: 'number', nullable: true, example: 2 },
                   image: { type: 'string', example: 'http://localhost:3000/images/Agumon.jpg' },
                   digievolutions: {
                     type: 'array',
