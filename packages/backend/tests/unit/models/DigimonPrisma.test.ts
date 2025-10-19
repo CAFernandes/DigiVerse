@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, jest } from '@jest/globals';
 import DigimonPrisma from '../../../src/models/DigimonPrisma';
 import { NotFoundError } from '../../../src/errors/AppError';
 
@@ -31,12 +32,16 @@ describe('DigimonPrisma Model', () => {
         {
           id: 1,
           name: 'Agumon',
-          level: { title: 'Rookie' }
+          level: { id: 2, title: 'Rookie' },
+          type: { id: 1, name: 'Vaccine' },
+          attribute: { id: 1, name: 'Fire' }
         },
         {
           id: 2,
           name: 'Gabumon',
-          level: { title: 'Rookie' }
+          level: { id: 2, title: 'Rookie' },
+          type: { id: 2, name: 'Data' },
+          attribute: { id: 2, name: 'Water' }
         }
       ];
 
@@ -54,7 +59,20 @@ describe('DigimonPrisma Model', () => {
           name: true,
           level: {
             select: {
+              id: true,
               title: true
+            }
+          },
+          type: {
+            select: {
+              id: true,
+              name: true
+            }
+          },
+          attribute: {
+            select: {
+              id: true,
+              name: true
             }
           }
         },
@@ -68,12 +86,22 @@ describe('DigimonPrisma Model', () => {
           id: 1,
           name: 'Agumon',
           title: 'Rookie',
+          levelId: 2,
+          type: 'Vaccine',
+          typeId: 1,
+          attribute: 'Fire',
+          attributeId: 1,
           image: 'http://localhost:3000/images/Agumon.jpg'
         },
         {
           id: 2,
           name: 'Gabumon',
           title: 'Rookie',
+          levelId: 2,
+          type: 'Data',
+          typeId: 2,
+          attribute: 'Water',
+          attributeId: 2,
           image: 'http://localhost:3000/images/Gabumon.jpg'
         }
       ]);
@@ -93,7 +121,9 @@ describe('DigimonPrisma Model', () => {
       const mockDigimonData = {
         id: 1,
         name: 'Agumon',
-        level: { title: 'Rookie' }
+        level: { id: 2, title: 'Rookie' },
+        type: { id: 1, name: 'Vaccine' },
+        attribute: { id: 1, name: 'Fire' }
       };
 
       mockDigimon.findUnique.mockResolvedValue(mockDigimonData);
@@ -109,7 +139,20 @@ describe('DigimonPrisma Model', () => {
           name: true,
           level: {
             select: {
+              id: true,
               title: true
+            }
+          },
+          type: {
+            select: {
+              id: true,
+              name: true
+            }
+          },
+          attribute: {
+            select: {
+              id: true,
+              name: true
             }
           }
         }
@@ -121,7 +164,12 @@ describe('DigimonPrisma Model', () => {
           id: 1,
           name: 'Agumon',
           title: 'Rookie',
-          image: 'http://localhost/images/Agumon.jpg'
+          levelId: 2,
+          type: 'Vaccine',
+          typeId: 1,
+          attribute: 'Fire',
+          attributeId: 1,
+          image: 'http://localhost:3000/images/Agumon.jpg'
         }
       });
     });

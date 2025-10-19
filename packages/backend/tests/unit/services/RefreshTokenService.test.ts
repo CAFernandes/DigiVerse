@@ -221,9 +221,18 @@ describe('RefreshTokenService', () => {
       expect(prismaMock.refreshToken.deleteMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
-            expiresAt: {
-              lt: expect.any(Date)
-            }
+            OR: [
+              {
+                expiresAt: {
+                  lt: expect.any(Date)
+                }
+              },
+              {
+                revokedAt: {
+                  not: null
+                }
+              }
+            ]
           }
         })
       );
