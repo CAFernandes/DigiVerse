@@ -1,11 +1,21 @@
-# 🦖 Digimon Digitais - Monorepo
+# 🦖 DigiVerse - Digital Monsters Universe
 
-> Ecossistema completo para exploração do universo Digimon com API REST moderna e aplicações cliente multiplataforma
+<div align="center">
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+**Uma plataforma moderna e completa para explorar o universo Digimon**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![pnpm](https://img.shields.io/badge/pnpm-10.12.1-orange.svg)](https://pnpm.io/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue.svg)](https://www.typescriptlang.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue.svg)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-19-61dafb.svg?logo=react)](https://react.dev/)
+[![Fastify](https://img.shields.io/badge/Fastify-5.2-000000.svg?logo=fastify)](https://fastify.dev/)
+[![Prisma](https://img.shields.io/badge/Prisma-6.2-2D3748.svg?logo=prisma)](https://www.prisma.io/)
+
+[🚀 Demonstração](#-demonstração) • [✨ Características](#-características) • [📦 Instalação](#-instalação) • [📚 Documentação](#-documentação)
+
+</div>
+
+---
 
 ## 📖 Índice
 
@@ -19,21 +29,31 @@
 
 ## 🎯 Sobre o Projeto
 
-O **Digimon Digitais** é um monorepo que fornece:
+O **DigiVerse** é um monorepo que fornece uma experiência completa para explorar o universo Digimon:
 
-- **API REST completa** para dados de Digimon (325+ Digimons, evoluções, tipos, atributos)
-- **Aplicação Web** moderna em React + TypeScript
-- **Aplicações Mobile** (em desenvolvimento)
+- **API REST completa** para dados de Digimon (209+ Digimons, evoluções, tipos, atributos)
+- **Aplicação Web** moderna com design glassmorphism e filtros inline compactos
+- **Sistema de Autenticação** com JWT e refresh tokens
 - **Infraestrutura Docker** pronta para produção
 
 ### ✨ Características Principais
 
+#### Backend
 - 🚀 **Performance**: Cache Redis, otimizações de query com Prisma
-- 🔒 **Segurança**: JWT com refresh tokens, rate limiting, validação Zod
+- 🔒 **Segurança**: JWT com refresh tokens, rate limiting (100 req/min), validação Zod
 - 📊 **Observabilidade**: Logs estruturados com Pino, health checks
-- 🎨 **Documentação**: Swagger/OpenAPI 3.0 completo
+- 🎨 **Documentação**: Swagger/OpenAPI 3.0 completo em `/docs`
 - 🐳 **DevOps**: Docker multi-stage builds, docker-compose
-- 🧪 **Qualidade**: Testes unitários e de integração, ESLint, Prettier
+- 🧪 **Qualidade**: Testes unitários e de integração (12 tests), ESLint, Prettier
+
+#### Frontend Web
+- 🎭 **Design System**: Glassmorphism com efeitos de vidro e neon
+- 📱 **Responsivo**: Otimizado para mobile, tablet e desktop
+- 🔍 **Busca e Filtros**: Sistema de filtros inline compactos com expand/collapse
+- ⚡ **Performance**: TanStack Query para cache e estado do servidor
+- 🎨 **UI/UX**: TailwindCSS com design tokens customizados
+- 🌐 **SEO**: Meta tags dinâmicas com React Helmet Async
+- 🔐 **Auth Flow**: Login/Register com proteção de rotas
 
 ## 🏗️ Arquitetura
 
@@ -61,12 +81,38 @@ digimon-digitais/
 - **Logs**: Pino
 
 #### Frontend (Web)
-- **Framework**: React 18
-- **Build**: Vite
-- **Linguagem**: TypeScript
-- **Styling**: TailwindCSS
-- **State**: TanStack Query
-- **Routing**: React Router v6
+- **Framework**: React 19
+- **Build**: Vite 7
+- **Linguagem**: TypeScript 5.6
+- **Styling**: TailwindCSS 3.4
+- **State**: TanStack Query (React Query)
+- **Routing**: React Router v7
+- **Forms**: React Hook Form + Zod
+- **HTTP**: Axios com interceptors
+
+## 📸 Demonstração
+
+### Telas da Aplicação Web
+
+<div align="center">
+
+| Home Page com Filtros Compactos | Detalhes do Digimon |
+|:---:|:---:|
+| ![Home](./docs/images/home-page.png) | ![Detail](./docs/images/digimon-detail.png) |
+
+| Filtros Expandidos | Login |
+|:---:|:---:|
+| ![Filters](./docs/images/compact-filters.png) | ![Login](./docs/images/login-page.png) |
+
+</div>
+
+### Features Destacados
+
+- **Filtros Inline Compactos**: Sistema de filtros que ocupa 75% menos espaço quando colapsado
+- **Dropdowns com Portal API**: Z-index absoluto (z-9999) para renderização sem conflitos
+- **Glassmorphism**: Efeitos de vidro com backdrop-blur e gradientes sutis
+- **Busca em Tempo Real**: Pesquisa instantânea com debounce
+- **Responsivo**: Layout adaptável para qualquer tamanho de tela
 
 ## 🚀 Começando
 

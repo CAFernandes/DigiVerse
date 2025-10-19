@@ -13,14 +13,25 @@ export interface SEOProps {
 }
 
 const DEFAULT_SEO = {
-  title: 'Digimon Digitais',
+  title: 'DigiVerse - Digital Monsters Universe',
   description:
-    'Explore o universo dos Digimon! Descubra informações detalhadas sobre todos os Digimon, suas evoluções, níveis, tipos e atributos.',
+    'Explore o DigiVerse! Plataforma moderna para descobrir Digimon com filtros avançados, design glassmorphism e informações completas sobre evoluções, níveis, tipos e atributos.',
   image: '/og-image.png',
-  url: 'http://localhost:3000',
+  url: 'http://localhost:5173',
   type: 'website' as const,
-  keywords: ['digimon', 'digital monsters', 'evoluções', 'digievolução', 'anime', 'jogos'],
-  author: 'Digimon Digitais Team'
+  keywords: [
+    'digimon',
+    'digiverse',
+    'digital monsters',
+    'evoluções',
+    'digievolução',
+    'anime',
+    'jogos',
+    'glassmorphism',
+    'react',
+    'typescript'
+  ],
+  author: 'Caio Alberto Fernandes'
 };
 
 export function SEO({
@@ -74,8 +85,8 @@ export function SEO({
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={fullImage} />
       <meta name="twitter:image:alt" content={title || DEFAULT_SEO.title} />
-      <meta name="twitter:creator" content="@DigimonDigitais" />
-      <meta name="twitter:site" content="@DigimonDigitais" />
+      <meta name="twitter:creator" content="@CAFernandes" />
+      <meta name="twitter:site" content="@DigiVerse" />
 
       {/* Additional Meta Tags */}
       <meta name="robots" content="index, follow" />
