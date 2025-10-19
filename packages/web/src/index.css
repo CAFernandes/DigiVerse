@@ -67,6 +67,30 @@
     );
   }
 
+  /* Glass Card with Stronger Background for Dropdowns */
+  .glass-dropdown {
+    @apply bg-slate-900/95 backdrop-blur-xl border border-white/20 shadow-glass-xl;
+    background-image: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.15),
+      rgba(255, 255, 255, 0.08)
+    );
+  }
+
+  .glass-dropdown:hover {
+    @apply border-white/30 shadow-glass-xl;
+  }
+
+  /* Dropdown Container - Ensures proper z-index stacking */
+  .dropdown-container {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .dropdown-container.is-open {
+    z-index: 100;
+  }
+
   /* Text Glow Effect */
   .text-glow {
     @apply bg-gradient-to-r from-primary-400 via-secondary-400 to-purple-400 bg-clip-text text-transparent;

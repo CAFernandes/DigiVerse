@@ -7,7 +7,8 @@ import { typeService } from '../../services/type';
 import { attributeService } from '../../services/attribute';
 import type { Digimon, Level } from '../../types';
 import { DigimonGrid } from '../../components/digimon/DigimonCard';
-import { SearchBar, FilterBar, SortBar } from '../../components/common/SearchAndFilter';
+import { SearchBar } from '../../components/common/SearchAndFilter';
+import { CompactFiltersBar } from '../../components/common/CompactFilters';
 import { LoadingScreen } from '../../components/common/Loading';
 import { ErrorScreen } from '../../components/common/ErrorStates';
 import { SEO } from '../../components/common/SEO';
@@ -187,9 +188,9 @@ export function Home() {
       />
       <div className="min-h-screen">
         {/* Hero Section with Glassmorphism */}
-        <div className="relative overflow-hidden">
+        <div className="relative">
         {/* Animated Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-500/10 via-secondary-500/10 to-purple-500/10 animate-gradient"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-500/10 via-secondary-500/10 to-purple-500/10 animate-gradient -z-10"></div>
 
         <div className="container mx-auto px-3 py-6 relative">
           {/* Header */}
@@ -205,72 +206,33 @@ export function Home() {
           </div>
 
           {/* Search and Filters */}
-          <div className="max-w-4xl mx-auto space-y-6 animate-slide-up">
+          <div className="max-w-6xl mx-auto space-y-4 animate-slide-up">
             <SearchBar
               onSearch={setSearchQuery}
               placeholder="Buscar por nome, nível, tipo ou atributo..."
             />
 
-            <div className="glass-card p-6 rounded-3xl space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <FilterBar
-                  options={levelOptions}
-                  selectedValue={selectedLevel}
-                  onSelect={setSelectedLevel}
-                  label="Filtrar por Nível"
-                />
-
-                <FilterBar
-                  options={typeOptions}
-                  selectedValue={selectedType}
-                  onSelect={setSelectedType}
-                  label="Filtrar por Tipo"
-                />
-
-                <FilterBar
-                  options={attributeOptions}
-                  selectedValue={selectedAttribute}
-                  onSelect={setSelectedAttribute}
-                  label="Filtrar por Atributo"
-                />
-
-                <SortBar options={sortOptions} selectedValue={sortBy} onSelect={setSortBy} />
-              </div>
-
-              {/* Results Count */}
-              <div className="flex items-center justify-between pt-4 border-t border-white/10">
-                <p className="text-gray-400">
-                  Mostrando{' '}
-                  <span className="text-primary-400 font-semibold">
-                    {filteredAndSortedDigimons.length}
-                  </span>{' '}
-                  de{' '}
-                  <span className="text-gray-300 font-semibold">{digimons?.length || 0}</span>{' '}
-                  Digimons
-                </p>
-
-                {(searchQuery || selectedLevel || selectedType || selectedAttribute) && (
-                  <button
-                    onClick={() => {
-                      setSearchQuery('');
-                      setSelectedLevel('');
-                      setSelectedType('');
-                      setSelectedAttribute('');
-                    }}
-                    className="text-sm text-red-400 hover:text-red-300 flex items-center gap-1"
-                  >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    Limpar filtros
-                  </button>
-                )}
-              </div>
-            </div>
+            <CompactFiltersBar
+              levelOptions={levelOptions}
+              typeOptions={typeOptions}
+              attributeOptions={attributeOptions}
+              sortOptions={sortOptions}
+              selectedLevel={selectedLevel}
+              selectedType={selectedType}
+              selectedAttribute={selectedAttribute}
+              sortBy={sortBy}
+              onLevelChange={setSelectedLevel}
+              onTypeChange={setSelectedType}
+              onAttributeChange={setSelectedAttribute}
+              onSortChange={setSortBy}
+              onClearAll={() => {
+                setSelectedLevel('');
+                setSelectedType('');
+                setSelectedAttribute('');
+              }}
+              resultCount={filteredAndSortedDigimons.length}
+              totalCount={digimons?.length || 0}
+            />
           </div>
         </div>
       </div>

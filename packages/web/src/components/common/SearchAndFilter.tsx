@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 interface SearchBarProps {
   onSearch: (query: string) => void;
@@ -139,15 +140,59 @@ interface SortBarProps {
 
 export function SortBar({ options, selectedValue, onSelect }: SortBarProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
 
   const selectedOption = useMemo(
     () => options.find((opt) => opt.value === selectedValue),
     [options, selectedValue]
   );
 
+  // Calcula a posição do dropdown quando ele é aberto
+  useEffect(() => {
+    if (isOpen && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect();
+      setDropdownPosition({
+        top: rect.bottom + window.scrollY + 8,
+        left: rect.right + window.scrollX - 200, // Alinha à direita
+        width: 200
+      });
+    }
+  }, [isOpen]);
+
+  const dropdownContent = isOpen && (
+    <>
+      <div className="fixed inset-0 z-[9998]" onClick={() => setIsOpen(false)} />
+      <div
+        className="fixed z-[9999] glass-dropdown rounded-xl overflow-hidden animate-slide-down shadow-neon"
+        style={{
+          top: `${dropdownPosition.top}px`,
+          left: `${dropdownPosition.left}px`,
+          width: `${dropdownPosition.width}px`
+        }}
+      >
+        {options.map((option) => (
+          <button
+            key={option.value}
+            onClick={() => {
+              onSelect(option.value);
+              setIsOpen(false);
+            }}
+            className={`w-full px-4 py-3 text-left hover:bg-white/10 transition-colors ${
+              selectedValue === option.value ? 'bg-primary-500/20 text-primary-400' : 'text-gray-300'
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+
   return (
-    <div className="relative">
+    <div className="dropdown-container">
       <button
+        ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
         className="glass-card px-4 py-3 rounded-xl flex items-center space-x-2 hover:bg-white/10 transition-all"
       >
@@ -170,27 +215,8 @@ export function SortBar({ options, selectedValue, onSelect }: SortBarProps) {
         </svg>
       </button>
 
-      {isOpen && (
-        <>
-          <div className="fixed inset-0 z-10" onClick={() => setIsOpen(false)} />
-          <div className="absolute top-full mt-2 right-0 z-20 glass-card rounded-xl overflow-hidden min-w-[200px] animate-slide-down">
-            {options.map((option) => (
-              <button
-                key={option.value}
-                onClick={() => {
-                  onSelect(option.value);
-                  setIsOpen(false);
-                }}
-                className={`w-full px-4 py-3 text-left hover:bg-white/10 transition-colors ${
-                  selectedValue === option.value ? 'bg-primary-500/20 text-primary-400' : 'text-gray-300'
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+      {/* Render dropdown via Portal */}
+      {dropdownContent && createPortal(dropdownContent, document.body)}
     </div>
   );
 }
