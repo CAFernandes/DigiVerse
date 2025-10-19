@@ -1,0 +1,24 @@
+# Dependencies
+node_modules
+
+# Build
+dist
+.vite
+
+# Environment
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Testing
+coverage
+
+# IDE
+.vscode
+.idea
+
+# Misc
+*.log
+.DS_Store

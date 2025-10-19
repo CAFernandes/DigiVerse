@@ -20,8 +20,10 @@
 ## 📖 Índice
 
 - [Sobre o Projeto](#sobre-o-projeto)
+- [Demonstração](#demonstração)
 - [Arquitetura](#arquitetura)
 - [Começando](#começando)
+- [Docker Deploy](#docker-deploy)
 - [Documentação](#documentação)
 - [Scripts Disponíveis](#scripts-disponíveis)
 - [Contribuindo](#contribuindo)
@@ -165,6 +167,57 @@ pnpm web:dev
 
 🎉 Pronto! A API estará rodando em `http://localhost:3000` e o frontend em `http://localhost:5173`
 
+## 🐳 Docker Deploy
+
+O DigiVerse oferece suporte completo ao Docker, permitindo executar frontend e backend de forma independente.
+
+### Quick Start com Docker
+
+```bash
+# 1. Configurar variáveis de ambiente
+cp .env.example .env
+# Edite .env com suas configurações
+
+# 2. Build e iniciar todos os serviços
+pnpm docker:build
+pnpm docker:up
+
+# 3. Acessar aplicação
+# Frontend: http://localhost:80
+# Backend: http://localhost:3000
+# Swagger: http://localhost:3000/docs
+```
+
+### Arquitetura Docker
+
+```
+┌─────────────────────────────────────────────┐
+│         digiverse_network (bridge)          │
+│                                             │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐ │
+│  │   web    │  │ backend  │  │ postgres │ │
+│  │  :80     │←→│  :3000   │←→│  :5432   │ │
+│  │ (Nginx)  │  │(Fastify) │  │          │ │
+│  └──────────┘  └──────────┘  └──────────┘ │
+│                      ↓                      │
+│                 ┌──────────┐               │
+│                 │  redis   │               │
+│                 │  :6379   │               │
+│                 └──────────┘               │
+└─────────────────────────────────────────────┘
+```
+
+### Vantagens do Setup Docker
+
+- ✅ **Frontend Independente**: Pode rodar mesmo com backend em manutenção
+- ✅ **Multi-stage Builds**: Imagens otimizadas (~150MB para web, ~200MB para backend)
+- ✅ **Health Checks**: Monitoramento automático de saúde dos serviços
+- ✅ **Volumes Persistentes**: Dados preservados entre reinicializações
+- ✅ **Auto-restart**: Recuperação automática de falhas
+
+**📚 Documentação Completa**: [docs/DOCKER_DEPLOY.md](./docs/DOCKER_DEPLOY.md)
+**⚡ Quick Start**: [docs/DOCKER_QUICKSTART.md](./docs/DOCKER_QUICKSTART.md)
+
 ## 📚 Documentação
 
 ### Documentação por Pacote
@@ -185,8 +238,12 @@ pnpm web:dev
 ### Documentação Adicional
 
 - **[Swagger/OpenAPI](http://localhost:3000/docs)** - Documentação interativa da API (após iniciar o backend)
+- **[DOCKER_DEPLOY.md](./docs/DOCKER_DEPLOY.md)** - Guia completo de deploy com Docker
+- **[DOCKER_QUICKSTART.md](./docs/DOCKER_QUICKSTART.md)** - Quick start Docker em 3 passos
+- **[CONTRIBUTING.md](./CONTRIBUTING.md)** - Guia para contribuidores (250+ linhas)
+- **[CHANGELOG.md](./CHANGELOG.md)** - Histórico de mudanças do projeto
 - **[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)** - Código de conduta da comunidade
-- **[CONTRIBUTING.md](./CONTRIBUTING.md)** - Guia para contribuidores
+- **[Z_INDEX_GUIDE.md](./packages/web/Z_INDEX_GUIDE.md)** - Guia de hierarquia z-index
 - **[ProjectPlan.md](./ProjectPlan.md)** - Roadmap e planejamento do projeto
 
 ## 🛠️ Scripts Disponíveis
@@ -212,12 +269,36 @@ pnpm web:preview         # Preview do build de produção
 
 ### Docker
 
+#### Orquestração Completa (Frontend + Backend + Infraestrutura)
+
+```bash
+pnpm docker:build         # Build de todas as imagens (web + backend)
+pnpm docker:up            # Inicia todos os serviços
+pnpm docker:down          # Para todos os serviços
+pnpm docker:logs          # Visualiza logs de todos os serviços
+pnpm docker:rebuild       # Rebuild completo e reinicialização
+pnpm docker:clean         # Remove containers e volumes (⚠️ apaga dados)
+```
+
+#### Frontend Específico
+
+```bash
+pnpm docker:web:build     # Build apenas do frontend
+pnpm docker:web:up        # Inicia apenas o frontend (Nginx)
+pnpm docker:web:down      # Para o frontend
+pnpm docker:web:logs      # Logs do frontend
+```
+
+#### Backend Específico (Legacy)
+
 ```bash
 pnpm docker:backend:build # Build da imagem Docker do backend
-pnpm docker:backend:up    # Inicia containers (PostgreSQL + Redis + Backend)
-pnpm docker:backend:down  # Para containers
-pnpm docker:backend:logs  # Visualiza logs
+pnpm docker:backend:up    # Inicia containers (PostgreSQL + Redis)
+pnpm docker:backend:down  # Para containers do backend
+pnpm docker:backend:logs  # Visualiza logs do backend
 ```
+
+**📚 Guia Completo**: Veja [docs/DOCKER_DEPLOY.md](./docs/DOCKER_DEPLOY.md) para instruções detalhadas de deploy
 
 ### Utilidades
 

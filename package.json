@@ -1,10 +1,14 @@
 {
-  "name": "digimon-digitais",
+  "name": "digiverse",
   "version": "2.0.0",
   "private": true,
-  "description": "Monorepo para API REST de Digimon e aplicações cliente",
-  "author": "Caio Alberto Fernandes",
+  "description": "DigiVerse - Plataforma moderna para explorar o universo Digimon",
+  "author": "Caio Alberto Fernandes <caiofernandes.dev@gmail.com>",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CAFernandes/API-REST-Digimon.git"
+  },
   "engines": {
     "node": ">=18.0.0",
     "pnpm": ">=8.0.0"
@@ -26,6 +30,16 @@
     "docker:backend:up": "docker-compose -f packages/backend/docker-compose.yml up -d",
     "docker:backend:down": "docker-compose -f packages/backend/docker-compose.yml down",
     "docker:backend:logs": "docker-compose -f packages/backend/docker-compose.yml logs -f",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:web:build": "docker-compose build web",
+    "docker:web:up": "docker-compose up -d web",
+    "docker:web:down": "docker-compose stop web",
+    "docker:web:logs": "docker-compose logs -f web",
+    "docker:rebuild": "docker-compose down && docker-compose build && docker-compose up -d",
+    "docker:clean": "docker-compose down -v",
     "lint:all": "pnpm -r lint",
     "format:all": "pnpm -r format",
     "test:all": "pnpm -r test",
@@ -41,12 +55,16 @@
   },
   "keywords": [
     "digimon",
+    "digiverse",
     "api",
     "rest",
     "fastify",
     "prisma",
     "postgresql",
+    "react",
     "typescript",
-    "monorepo"
+    "monorepo",
+    "docker",
+    "glassmorphism"
   ]
 }

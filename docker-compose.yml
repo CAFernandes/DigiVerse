@@ -1,0 +1,160 @@
+# ==========================================
+# DigiVerse - Docker Compose Setup
+# ==========================================
+# Orquestra todos os serviços da aplicação:
+# - Frontend Web (React + Nginx)
+# - Backend API (Fastify)
+# - PostgreSQL Database
+# - Redis Cache
+# ==========================================
+
+networks:
+  digiverse_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+services:
+  # ==========================================
+  # PostgreSQL Database
+  # ==========================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: digiverse_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+      POSTGRES_DB: ${DB_NAME:-digimon_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./packages/backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    networks:
+      - digiverse_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-digimon_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # Redis Cache
+  # ==========================================
+  redis:
+    image: redis:7-alpine
+    container_name: digiverse_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    networks:
+      - digiverse_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ==========================================
+  # Backend API (Fastify)
+  # ==========================================
+  backend:
+    build:
+      context: ./packages/backend
+      dockerfile: Dockerfile
+    container_name: digiverse_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: ${PORT:-3000}
+
+      # Database
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-password}
+      DB_NAME: ${DB_NAME:-digimon_db}
+      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-password}@postgres:5432/${DB_NAME:-digimon_db}?schema=public
+
+      # Redis
+      REDIS_URL: redis://:${REDIS_PASSWORD:-}@redis:6379
+
+      # JWT
+      JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-change-this-in-production}
+
+      # App
+      URL_APP: ${URL_APP:-http://localhost}
+    ports:
+      - "${PORT:-3000}:3000"
+    networks:
+      - digiverse_network
+    volumes:
+      - ./packages/backend/images:/app/images
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ==========================================
+  # Frontend Web (React + Nginx)
+  # ==========================================
+  web:
+    build:
+      context: ./packages/web
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    container_name: digiverse_web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-80}:80"
+    networks:
+      - digiverse_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+# ==========================================
+# Comandos Úteis:
+# ==========================================
+# Iniciar todos os serviços:
+#   docker-compose up -d
+#
+# Iniciar apenas frontend:
+#   docker-compose up -d web
+#
+# Iniciar apenas backend + infraestrutura:
+#   docker-compose up -d backend
+#
+# Ver logs:
+#   docker-compose logs -f [service_name]
+#
+# Parar todos os serviços:
+#   docker-compose down
+#
+# Rebuild e reiniciar:
+#   docker-compose up -d --build
+#
+# Limpar volumes (CUIDADO - apaga dados):
+#   docker-compose down -v
+# ==========================================
