@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/auth';
+import { SEO } from '../../components/common/SEO';
 
 export function Register() {
   const [name, setName] = useState('');
@@ -46,7 +47,14 @@ export function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12">
+    <>
+      <SEO
+        title="Criar Conta"
+        description="Cadastre-se gratuitamente e entre no mundo digital dos Digimons! Explore o maior catálogo de criaturas digitais, suas evoluções e características."
+        keywords={['cadastro', 'criar conta', 'registrar', 'digimon', 'mundo digital', 'grátis']}
+        url="/register"
+      />
+      <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="glass-card p-8 rounded-3xl max-w-md w-full animate-fade-in">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold mb-2 text-glow">Criar Conta</h1>
@@ -148,5 +156,6 @@ export function Register() {
         </div>
       </div>
     </div>
+    </>
   );
 }

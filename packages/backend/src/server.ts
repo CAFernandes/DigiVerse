@@ -67,6 +67,20 @@ app.register(fastifyRateLimit, {
   max: 100, // 100 requests per window
   timeWindow: 60000, // 1 minute in milliseconds
   skipOnError: true,
+  allowList: (req, _key) => {
+    // Não aplicar rate limit para:
+    // - Arquivos estáticos (imagens)
+    // - Documentação Swagger
+    // - Health check
+    const path = req.url;
+    return (
+      path.startsWith('/images/') ||
+      path.startsWith('/docs') ||
+      path === '/docs' ||
+      path === '/health' ||
+      path === '/'
+    );
+  },
   keyGenerator: (req) => {
     return (
       req.ip ||

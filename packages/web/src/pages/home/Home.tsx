@@ -10,6 +10,7 @@ import { DigimonGrid } from '../../components/digimon/DigimonCard';
 import { SearchBar, FilterBar, SortBar } from '../../components/common/SearchAndFilter';
 import { LoadingScreen } from '../../components/common/Loading';
 import { ErrorScreen } from '../../components/common/ErrorStates';
+import { SEO } from '../../components/common/SEO';
 
 export function Home() {
   const navigate = useNavigate();
@@ -177,9 +178,16 @@ export function Home() {
   }
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Section with Glassmorphism */}
-      <div className="relative overflow-hidden">
+    <>
+      <SEO
+        title="Home"
+        description={`Explore ${digimons?.length || 325} Digimons incríveis! Descubra suas evoluções, níveis, tipos e atributos no maior catálogo digital de criaturas digitais.`}
+        keywords={['digimon', 'digital monsters', 'catálogo', 'evoluções', 'digievolução', 'anime', 'níveis', 'tipos', 'atributos']}
+        url="/"
+      />
+      <div className="min-h-screen">
+        {/* Hero Section with Glassmorphism */}
+        <div className="relative overflow-hidden">
         {/* Animated Background */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary-500/10 via-secondary-500/10 to-purple-500/10 animate-gradient"></div>
 
@@ -309,5 +317,6 @@ export function Home() {
         )}
       </div>
     </div>
+    </>
   );
 }

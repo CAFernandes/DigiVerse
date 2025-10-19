@@ -16,6 +16,7 @@
     "axios": "^1.12.2",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
+    "react-helmet-async": "^2.0.5",
     "react-hook-form": "^7.65.0",
     "react-router-dom": "^7.9.4",
     "zod": "^4.1.12"

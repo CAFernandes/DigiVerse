@@ -5,6 +5,7 @@ import type { DigimonDetails } from '../../types';
 import { LoadingScreen } from '../../components/common/Loading';
 import { ErrorScreen } from '../../components/common/ErrorStates';
 import { Badge } from '../../components/common/UIComponents';
+import { SEO } from '../../components/common/SEO';
 
 export function DigimonDetail() {
   const { id } = useParams<{ id: string }>();
@@ -36,8 +37,31 @@ export function DigimonDetail() {
     );
   }
 
+  // Prepare SEO data
+  const seoTitle = `${digimon.name} - ${digimon.level}`;
+  const seoDescription = `Conheça ${digimon.name}, um Digimon de nível ${digimon.level}${digimon.type ? ` do tipo ${digimon.type}` : ''}${digimon.attribute ? ` com atributo ${digimon.attribute}` : ''}. Descubra suas evoluções, características e muito mais!`;
+  const seoKeywords = [
+    'digimon',
+    digimon.name.toLowerCase(),
+    digimon.level.toLowerCase(),
+    ...(digimon.type ? [digimon.type.toLowerCase()] : []),
+    ...(digimon.attribute ? [digimon.attribute.toLowerCase()] : []),
+    'evolução',
+    'digievolução',
+    ...(digimon.digievolutions?.map(d => d.name.toLowerCase()) || [])
+  ];
+
   return (
-    <div className="min-h-screen pb-12">
+    <>
+      <SEO
+        title={seoTitle}
+        description={seoDescription}
+        image={digimon.image}
+        url={`/digimon/${id}`}
+        type="article"
+        keywords={seoKeywords}
+      />
+      <div className="min-h-screen pb-12">
       <div className="container mx-auto px-4 py-8">
         {/* Back Button */}
         <Link
@@ -262,5 +286,6 @@ export function DigimonDetail() {
         </div>
       </div>
     </div>
+    </>
   );
 }

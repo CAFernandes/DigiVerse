@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/auth';
+import { SEO } from '../../components/common/SEO';
 
 export function Login() {
   const [isLoading, setIsLoading] = useState(false);
@@ -34,7 +35,14 @@ export function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
+    <>
+      <SEO
+        title="Login"
+        description="Acesse o mundo digital dos Digimons! Faça login para explorar o catálogo completo de criaturas digitais, suas evoluções e características."
+        keywords={['login', 'entrar', 'acessar', 'digimon', 'mundo digital', 'autenticação']}
+        url="/login"
+      />
+      <div className="min-h-screen flex items-center justify-center px-4">
       <div className="glass-card p-8 rounded-3xl max-w-md w-full animate-fade-in">
       <div className="text-center mb-8">
         <h1 className="text-4xl font-bold mb-2 text-glow">Bem-vindo de volta</h1>
@@ -72,5 +80,6 @@ export function Login() {
         </div>
       </div>
     </div>
+    </>
   );
 }

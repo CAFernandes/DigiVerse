@@ -110,6 +110,21 @@ export function handleError(error: any, reply: FastifyReply) {
     return reply.status(401).send(response);
   }
 
+  // Erros de rate limit
+  if (error?.statusCode === 429 || error?.code === 'FST_ERR_RATE_LIMIT') {
+    const response = {
+      status: false,
+      message: error.message || 'Muitas requisições. Tente novamente em alguns segundos.',
+      code: 'RATE_LIMIT_EXCEEDED',
+      retryAfter: error.retryAfter || 60,
+      ...(process.env.NODE_ENV === 'development' && {
+        stack: error.stack
+      })
+    };
+
+    return reply.status(429).send(response);
+  }
+
   // Erro genérico não tratado
   console.error('Erro não tratado:', error);
 
