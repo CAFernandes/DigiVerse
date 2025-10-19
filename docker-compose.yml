@@ -29,7 +29,7 @@ services:
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
-      POSTGRES_DB: ${DB_NAME:-digimon_db}
+      POSTGRES_DB: ${DB_NAME:-digiverse_db}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./packages/backend/init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -38,7 +38,7 @@ services:
     networks:
       - digiverse_network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-digimon_db}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-digiverse_db}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -86,8 +86,8 @@ services:
       DB_PORT: 5432
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-password}
-      DB_NAME: ${DB_NAME:-digimon_db}
-      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-password}@postgres:5432/${DB_NAME:-digimon_db}?schema=public
+      DB_NAME: ${DB_NAME:-digiverse_db}
+      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-password}@postgres:5432/${DB_NAME:-digiverse_db}?schema=public
 
       # Redis
       REDIS_URL: redis://:${REDIS_PASSWORD:-}@redis:6379

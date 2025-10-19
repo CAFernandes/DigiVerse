@@ -1,4 +1,4 @@
-# 🚀 Digimon API - Backend
+# 🚀 DigiVerse API - Backend
 
 > API REST completa para o universo Digimon construída com Fastify, Prisma e TypeScript
 

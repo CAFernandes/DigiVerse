@@ -322,19 +322,19 @@ pnpm docker:logs
 ### Docker Compose Network
 
 ```
-┌─────────────────────────────────────────────┐
-│         digiverse_network (bridge)          │
-│                                             │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐ │
-│  │   web    │  │ backend  │  │ postgres │ │
-│  │  :80     │←→│  :3000   │←→│  :5432   │ │
-│  └──────────┘  └──────────┘  └──────────┘ │
-│                      ↓                      │
+┌────────────────────────────────────────────┐
+│         digiverse_network (bridge)         │
+│                                            │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  │
+│  │   web    │  │ backend  │  │ postgres │  │
+│  │  :80     │←→│  :3000   │←→│  :5432   │  │
+│  └──────────┘  └──────────┘  └──────────┘  │
+│                      ↓                     │
 │                 ┌──────────┐               │
 │                 │  redis   │               │
 │                 │  :6379   │               │
 │                 └──────────┘               │
-└─────────────────────────────────────────────┘
+└────────────────────────────────────────────┘
 ```
 
 **Comunicação:**
@@ -349,13 +349,13 @@ pnpm docker:logs
 docker volume ls
 
 # Inspecionar volume
-docker volume inspect digimon-digitais_postgres_data
+docker volume inspect digiverse_postgres_data
 
 # Backup do banco de dados
-docker exec digiverse_postgres pg_dump -U postgres digimon_db > backup.sql
+docker exec digiverse_postgres pg_dump -U postgres digiverse_db > backup.sql
 
 # Restaurar backup
-docker exec -i digiverse_postgres psql -U postgres digimon_db < backup.sql
+docker exec -i digiverse_postgres psql -U postgres digiverse_db < backup.sql
 ```
 
 ## 🔧 Troubleshooting

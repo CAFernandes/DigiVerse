@@ -1,11 +1,11 @@
 {
-  "name": "@digimon/mobile",
+  "name": "@digiverse/mobile",
   "version": "1.0.0",
-  "description": "Aplicação mobile para o universo Digimon",
+  "description": "DigiVerse Mobile - Aplicação mobile para explorar o universo Digimon",
   "private": true,
   "scripts": {
     "dev": "echo 'Mobile app em desenvolvimento...' && exit 0"
   },
-  "author": "Caio Alberto Fernandes",
+  "author": "Caio Alberto Fernandes <caiofernandes.dev@gmail.com>",
   "license": "MIT"
 }

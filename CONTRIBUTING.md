@@ -312,7 +312,7 @@ docs(readme): update with DigiVerse branding
 ## 🏗️ Estrutura do Projeto
 
 ```
-digimon-digitais/
+digiverse/
 ├── packages/
 │   ├── backend/
 │   │   ├── src/

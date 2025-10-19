@@ -1,7 +1,7 @@
 {
-  "name": "@digimon/backend",
+  "name": "@digiverse/backend",
   "version": "2.0.0",
-  "description": "API REST para o universo Digimon - Backend Fastify + Prisma",
+  "description": "DigiVerse API - Backend Fastify + Prisma para explorar o universo Digimon",
   "main": "dist/server.js",
   "types": "dist/server.d.ts",
   "scripts": {
@@ -23,10 +23,10 @@
     "prisma:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "clean": "rm -rf dist node_modules",
-    "docker:build": "docker build -t digimon-backend .",
-    "docker:run": "docker run -p 3000:3000 --env-file .env digimon-backend"
+    "docker:build": "docker build -t digiverse-backend .",
+    "docker:run": "docker run -p 3000:3000 --env-file .env digiverse-backend"
   },
-  "author": "Caio Alberto Fernandes",
+  "author": "Caio Alberto Fernandes <caiofernandes.dev@gmail.com>",
   "license": "MIT",
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

@@ -60,7 +60,7 @@ O **DigiVerse** é um monorepo que fornece uma experiência completa para explor
 ## 🏗️ Arquitetura
 
 ```
-digimon-digitais/
+digiverse/
 ├── packages/
 │   ├── backend/          # API REST (Fastify + Prisma + PostgreSQL)
 │   ├── web/              # App Web (React + Vite + TailwindCSS)
@@ -191,20 +191,20 @@ pnpm docker:up
 ### Arquitetura Docker
 
 ```
-┌─────────────────────────────────────────────┐
-│         digiverse_network (bridge)          │
-│                                             │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐ │
-│  │   web    │  │ backend  │  │ postgres │ │
-│  │  :80     │←→│  :3000   │←→│  :5432   │ │
-│  │ (Nginx)  │  │(Fastify) │  │          │ │
-│  └──────────┘  └──────────┘  └──────────┘ │
-│                      ↓                      │
+┌────────────────────────────────────────────┐
+│         digiverse_network (bridge)         │
+│                                            │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  │
+│  │   web    │  │ backend  │  │ postgres │  │
+│  │  :80     │←→│  :3000   │←→│  :5432   │  │
+│  │ (Nginx)  │  │(Fastify) │  │          │  │
+│  └──────────┘  └──────────┘  └──────────┘  │
+│                      ↓                     │
 │                 ┌──────────┐               │
 │                 │  redis   │               │
 │                 │  :6379   │               │
 │                 └──────────┘               │
-└─────────────────────────────────────────────┘
+└────────────────────────────────────────────┘
 ```
 
 ### Vantagens do Setup Docker

@@ -2,19 +2,19 @@ services:
   # PostgreSQL Database
   postgres:
     image: postgres:15-alpine
-    container_name: digimon_postgres
+    container_name: digiverse_postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
-      POSTGRES_DB: ${DB_NAME:-digimon_db}
+      POSTGRES_DB: ${DB_NAME:-digiverse_db}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
-      - digimon_network
+      - digiverse_network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
       interval: 10s
@@ -24,7 +24,7 @@ services:
   # Redis Cache
   redis:
     image: redis:7-alpine
-    container_name: digimon_redis
+    container_name: digiverse_redis
     restart: unless-stopped
     command: redis-server --appendonly yes
     ports:
@@ -32,7 +32,7 @@ services:
     volumes:
       - redis_data:/data
     networks:
-      - digimon_network
+      - digiverse_network
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -44,13 +44,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: digimon_backend
+    container_name: digiverse_backend
     restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-password}@postgres:5432/${DB_NAME:-digimon_db}
+      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-password}@postgres:5432/${DB_NAME:-digiverse_db}
       REDIS_URL: redis://redis:6379
       REDIS_HOST: redis
       REDIS_PORT: 6379
@@ -63,7 +63,7 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - digimon_network
+      - digiverse_network
     volumes:
       - ./images:/app/images
 
@@ -74,5 +74,5 @@ volumes:
     driver: local
 
 networks:
-  digimon_network:
+  digiverse_network:
     driver: bridge

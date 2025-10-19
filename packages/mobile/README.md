@@ -1,4 +1,4 @@
-# 📱 Digimon Mobile - Apps
+# 📱 DigiVerse Mobile - Apps
 
 > Aplicações mobile para iOS e Android
 
