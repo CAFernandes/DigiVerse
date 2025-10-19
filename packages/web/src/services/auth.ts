@@ -3,6 +3,21 @@ import type { TokenResponse } from '../types';
 
 export const authService = {
   /**
+   * Register new user
+   */
+  async register(name: string, email: string, password: string): Promise<{ token: string; refreshToken: string }> {
+    const { data: response } = await api.post<TokenResponse>('/auth/register', {
+      name,
+      email,
+      password
+    });
+    return {
+      token: response.data.accessToken,
+      refreshToken: response.data.refreshToken
+    };
+  },
+
+  /**
    * Login user - Generate access and refresh tokens
    */
   async login(): Promise<{ token: string; refreshToken: string }> {

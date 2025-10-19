@@ -191,9 +191,9 @@ export function Home() {
         {/* Animated Background */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary-500/10 via-secondary-500/10 to-purple-500/10 animate-gradient"></div>
 
-        <div className="container mx-auto px-4 py-12 relative">
+        <div className="container mx-auto px-3 py-6 relative">
           {/* Header */}
-          <div className="text-center mb-8 space-y-4 animate-fade-in">
+          <div className="text-center mb-6 space-y-3 animate-fade-in">
             <h1 className="text-6xl md:text-7xl font-bold mb-4 text-glow">
               Digimon Digital World
             </h1>
@@ -276,7 +276,7 @@ export function Home() {
       </div>
 
       {/* Digimons Grid */}
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-3 py-6">
         {filteredAndSortedDigimons.length > 0 ? (
           <DigimonGrid
             digimons={filteredAndSortedDigimons}

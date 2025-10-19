@@ -9,10 +9,18 @@
     --border: 217.2 32.6% 17.5%;
   }
 
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
   body {
     @apply bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-foreground;
     background-size: 400% 400%;
     min-height: 100vh;
+    margin: 0;
+    padding: 0;
   }
 
   /* Smooth scrolling */

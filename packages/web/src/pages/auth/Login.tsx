@@ -42,8 +42,8 @@ export function Login() {
         keywords={['login', 'entrar', 'acessar', 'digimon', 'mundo digital', 'autenticação']}
         url="/login"
       />
-      <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="glass-card p-8 rounded-3xl max-w-md w-full animate-fade-in">
+      <div className="min-h-screen flex items-center justify-center px-3 py-6">
+      <div className="glass-card p-6 rounded-3xl max-w-md w-full animate-fade-in">
       <div className="text-center mb-8">
         <h1 className="text-4xl font-bold mb-2 text-glow">Bem-vindo de volta</h1>
         <p className="text-gray-400">Clique para acessar o mundo digital</p>

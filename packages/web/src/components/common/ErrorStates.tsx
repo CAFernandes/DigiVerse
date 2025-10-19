@@ -56,8 +56,8 @@ export function ErrorScreen({
   onBack
 }: ErrorScreenProps) {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="glass-card p-8 rounded-3xl max-w-md w-full text-center space-y-6 animate-fade-in">
+    <div className="min-h-screen flex items-center justify-center px-3 py-6">
+      <div className="glass-card p-6 rounded-3xl max-w-md w-full text-center space-y-6 animate-fade-in">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-500/10 border border-red-500/30">
           <svg
             className="h-8 w-8 text-red-400"
@@ -114,7 +114,7 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, message, action, icon }: EmptyStateProps) {
   return (
-    <div className="glass-card p-12 rounded-3xl text-center space-y-6 animate-fade-in">
+    <div className="glass-card p-6 rounded-3xl text-center space-y-6 animate-fade-in">
       {icon || (
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-500/10 border border-gray-500/30">
           <svg

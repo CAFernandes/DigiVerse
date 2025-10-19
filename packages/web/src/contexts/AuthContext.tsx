@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 
 interface User {
   id: string;
@@ -26,7 +26,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     // Check for stored token on mount
     const storedToken = localStorage.getItem('@digimon:token');
-    const storedRefreshToken = localStorage.getItem('@digimon:refreshToken');
 
     if (storedToken) {
       setUser({

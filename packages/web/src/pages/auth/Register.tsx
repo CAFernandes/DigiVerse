@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/auth';
@@ -32,11 +32,7 @@ export function Register() {
 
     try {
       const response = await authService.register(name, email, password);
-      signIn(response.token);
-
-      if (response.refreshToken) {
-        localStorage.setItem('@digimon:refreshToken', response.refreshToken);
-      }
+      signIn(response);
 
       navigate('/');
     } catch (err: any) {
@@ -54,8 +50,8 @@ export function Register() {
         keywords={['cadastro', 'criar conta', 'registrar', 'digimon', 'mundo digital', 'grátis']}
         url="/register"
       />
-      <div className="min-h-screen flex items-center justify-center px-4 py-12">
-      <div className="glass-card p-8 rounded-3xl max-w-md w-full animate-fade-in">
+      <div className="min-h-screen flex items-center justify-center px-3 py-6">
+      <div className="glass-card p-6 rounded-3xl max-w-md w-full animate-fade-in">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold mb-2 text-glow">Criar Conta</h1>
           <p className="text-gray-400">Entre no mundo digital dos Digimons</p>

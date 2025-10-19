@@ -25,7 +25,7 @@ interface LoadingScreenProps {
 export function LoadingScreen({ message = 'Carregando...' }: LoadingScreenProps) {
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50 backdrop-blur-sm bg-slate-900/50">
-      <div className="glass-card p-8 rounded-3xl text-center space-y-4 animate-scale-in">
+      <div className="glass-card p-6 rounded-3xl text-center space-y-4 animate-scale-in">
         <LoadingSpinner size="xl" className="mx-auto" />
         <p className="text-gray-300 text-lg">{message}</p>
       </div>
@@ -39,7 +39,7 @@ interface LoadingCardProps {
 
 export function LoadingCard({ className = '' }: LoadingCardProps) {
   return (
-    <div className={`glass-card p-8 rounded-3xl flex items-center justify-center ${className}`}>
+    <div className={`glass-card p-6 rounded-3xl flex items-center justify-center ${className}`}>
       <LoadingSpinner size="lg" />
     </div>
   );

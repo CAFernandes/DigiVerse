@@ -61,8 +61,8 @@ export function DigimonDetail() {
         type="article"
         keywords={seoKeywords}
       />
-      <div className="min-h-screen pb-12">
-      <div className="container mx-auto px-4 py-8">
+      <div className="min-h-screen pb-6">
+      <div className="container mx-auto px-3 py-4">
         {/* Back Button */}
         <Link
           to="/"
@@ -81,7 +81,7 @@ export function DigimonDetail() {
 
         {/* Main Card */}
         <div className="glass-card rounded-3xl overflow-hidden animate-fade-in">
-          <div className="grid lg:grid-cols-2 gap-8 p-8">
+          <div className="grid lg:grid-cols-2 gap-6 p-6">
             {/* Image Section */}
             <div className="relative">
               <div className="sticky top-8">
@@ -197,7 +197,7 @@ export function DigimonDetail() {
           {/* Evolution Section */}
           {(digimon.digievolutions && digimon.digievolutions.length > 0) ||
           (digimon.degeevolutions && digimon.degeevolutions.length > 0) ? (
-            <div className="border-t border-white/10 p-8 space-y-8">
+            <div className="border-t border-white/10 p-6 space-y-6">
               {digimon.digievolutions && digimon.digievolutions.length > 0 && (
                 <div className="animate-slide-up">
                   <div className="flex items-center mb-6">
